@@ -1,0 +1,50 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "atelier",
+  "description": "Atelier et les plugins tiers qu'il utilise, figés à un commit relu.",
+  "owner": {
+    "name": "Florian Sorin",
+    "url": "https://github.com/Florian-Sorin"
+  },
+  "plugins": [
+    {
+      "name": "atelier",
+      "source": "./",
+      "description": "Harnais Claude Code pour concevoir puis vérifier ses projets, quelle que soit la stack.",
+      "category": "development"
+    },
+    {
+      "name": "mattpocock-skills",
+      "description": "Skills de Matt Pocock (grill-me, tdd, code-review, diagnosing-bugs…). Figé en v1.3.2.",
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "mattpocock/skills",
+        "ref": "v1.3.2",
+        "sha": "d1478fcb140db0b93c0c8df17bcfd311844749d0"
+      }
+    },
+    {
+      "name": "frontend-design",
+      "description": "Plugin officiel d'Anthropic pour des interfaces de qualité production. Utilisé par /maquette (V2).",
+      "category": "design",
+      "source": {
+        "source": "git-subdir",
+        "url": "https://github.com/anthropics/claude-plugins-official.git",
+        "path": "plugins/frontend-design",
+        "sha": "c976f697a0dd0ea98e9836908c6954f490674239"
+      }
+    },
+    {
+      "name": "modern-web-guidance",
+      "description": "Guides web de l'équipe Chrome (CSS, accessibilité, sécurité, Core Web Vitals). Activé par le profil web (V2). Figé en v1.0.4.",
+      "category": "development",
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance",
+        "ref": "v1.0.4",
+        "sha": "583b65a74d801452949eee62242c1e432b804b1e"
+      }
+    }
+  ]
+}
