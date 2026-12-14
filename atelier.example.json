@@ -1,0 +1,17 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Florian-Sorin/atelier/main/schemas/atelier.schema.json",
+  "version": 1,
+  "profile": "web",
+  "commands": {
+    "test": "npm test",
+    "testFast": "npm run test:unit",
+    "lint": "npm run lint",
+    "format": "npx prettier --write {file}",
+    "build": "npm run build",
+    "run": "npm run dev",
+    "perf": null,
+    "audit": "npm audit --omit=dev"
+  },
+  "verify": { "default": "light" },
+  "secrets": [".env", ".env.*", "**/*.pem", "**/*.key", "**/secrets/**"]
+}

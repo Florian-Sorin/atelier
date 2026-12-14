@@ -46,35 +46,39 @@ Une commande d'entrée, `/atelier`, regarde où en est le projet et propose l'é
 
 ## Mémoire du projet et décisions
 
-Chaque projet a un dossier `atelier/`, créé par `/atelier init`. Il distingue la mémoire vivante, réécrite pour décrire le présent, de la mémoire historique, jamais réécrite.
+Atelier garde une trace écrite de la conception fonctionnelle, des maquettes, de la technique, de tes choix et des problèmes rencontrés. Pour ménager le quota Pro, un seul fichier court est chargé à chaque session : `atelier/INDEX.md`. Il dit où en est le projet et quel fichier lire selon la tâche ; le reste se lit à la demande.
+
+La conception d'une nouvelle fonctionnalité passe par `/grill-with-docs` (mattpocock), qui pose les questions une par une et écrit au fil de l'eau le vocabulaire dans `GLOSSARY.md` et les décisions structurantes dans `docs/adr/`. Atelier garde ces emplacements standards, parce que d'autres skills de mattpocock (`tdd`, `diagnosing-bugs`…) les lisent.
 
 ```txt
 mon-projet/
-├── CLAUDE.md              # court : comment travailler ici, importe atelier/STATE.md
-├── atelier.json           # commandes de test, lint, build, mesure ; profil
+├── CLAUDE.md              # bloc Atelier de 8 lignes qui importe atelier/INDEX.md
+├── atelier.json           # profil, commandes autorisées, fichiers secrets
+├── GLOSSARY.md            # vocabulaire du domaine (grill-with-docs)
+├── docs/adr/              # décisions structurantes, une par fichier (grill-with-docs, /decider)
 └── atelier/
-    ├── STATE.md           # où on en est, moins de 60 lignes
-    ├── PRODUCT.md         # problème, cible, V1, non-objectifs, critères d'acceptation
-    ├── DESIGN.md          # écrans clés, tokens, composants
-    ├── ARCHITECTURE.md    # modules, données, services, coût
-    ├── SECURITY.md        # modèle de menaces
-    ├── PERF.md            # budget et mesures
-    ├── decisions/         # une décision par fichier + INDEX.md généré
-    ├── JOURNAL.md         # choix délégués à l'IA et passations, ajout seul
-    └── LEARNINGS.md       # règles apprises, validées par toi
+    ├── INDEX.md           # seul fichier chargé à chaque session, 50 lignes max
+    └── docs/
+        ├── fonctionnel.md # problème, parcours, V1, non-objectifs, critères d'acceptation
+        ├── maquettes.md   # écrans clés, tokens, composants, accessibilité
+        ├── technique.md   # architecture, données, services et coût, sécurité, performance
+        ├── decisions.md   # registre de tous tes choix, datés, avec le pourquoi (ajout seul)
+        └── problemes.md   # symptôme, cause, correctif, règle (ajout seul)
 ```
+
+Les trois documents de conception décrivent le présent et se réécrivent. Les deux registres, `decisions.md` et `problemes.md`, ne font que s'allonger : on ne réécrit jamais une ligne, on en ajoute une qui cite l'ancienne.
 
 **Trois niveaux de choix.** Seul le premier te sollicite.
 
 | Niveau | Quand | Qui tranche | Trace |
 | --- | --- | --- | --- |
-| Décision | Plus d'une journée à défaire, sécurité, données personnelles, argent, nouvelle dépendance ou nouveau service, changement de périmètre | Toi, sur une carte à choix multiples avec la recommandation de l'IA après les options | Un fichier dans `decisions/`, immuable une fois accepté |
-| Délégation | Réversible et local à la tâche en cours | L'IA, sous ton contrôle après coup | Une ligne dans `JOURNAL.md` |
+| Décision | Plus d'une journée à défaire, sécurité, données personnelles, argent, nouvelle dépendance ou nouveau service, changement de périmètre | Toi, sur une carte à choix multiples avec la recommandation de l'IA après les options | Une ADR dans `docs/adr/`, immuable une fois acceptée, et sa ligne dans `decisions.md` |
+| Délégation | Réversible et local à la tâche en cours | L'IA, sous ton contrôle après coup | Une ligne dans « Depuis ta dernière visite » de l'index, puis dans `decisions.md` si tu la confirmes |
 | Trivial | Noms, formatage, détails internes | L'IA | Aucune |
 
 Quand l'IA bute sur une décision en plein travail, elle écrit la carte, continue le travail indépendant, et `/atelier` te présente les cartes en attente à ta prochaine session.
 
-**La boucle d'apprentissage.** À la fin d'une tâche, `/fini` propose au plus deux règles tirées de tes corrections. Rien n'entre dans `LEARNINGS.md` sans ton accord, avec un plafond de 30 règles actives. Une règle utile dans deux projets remonte dans Atelier lui-même.
+**La boucle d'apprentissage.** À la fin d'une tâche, `/fini` ajoute à `problemes.md` chaque problème qui a coûté plus de 15 minutes ou qui pourrait revenir : symptôme, cause, correctif et règle, en six lignes au plus. Une règle n'entre dans les « Leçons actives » de l'index qu'avec ton accord, dix au plus. Une leçon utile dans deux projets remonte dans Atelier lui-même.
 
 ## Standards repris
 
@@ -135,8 +139,8 @@ Atelier ajoute dix commandes et deux skills de fond. Chaque commande orchestre d
 | `/budget-perf` | Budget chiffré et commande de mesure inscrite dans `atelier.json` | Modern Web Guidance (web) | Toi seul |
 | `/verifier` | Léger par défaut : le diff seul, agent qualite. Complet sur demande : code-review dans le fil principal, puis besoin, qualite, securite et perf. Un seul rapport | Les quatre agents | Toi ou l'IA en fin de tâche |
 | `/veille` | Lance la veille à la main | Agent veille | Toi |
-| `/decider` | Prépare une carte de décision, écrit le fichier dans decisions/ après ton choix | Script d'index des décisions | L'IA dès qu'une décision apparaît |
-| `/fini` | Clôt une tâche : met à jour STATE et la doc touchée, journalise, propose au plus deux règles | retro (mattpocock), /verifier en version légère | Toi ou l'IA |
+| `/decider` | Prépare une carte de décision, écrit l'ADR dans docs/adr/ et sa ligne dans decisions.md après ton choix | Script d'index des décisions | L'IA dès qu'une décision apparaît |
+| `/fini` | Clôt une tâche : met à jour l'index et la doc touchée, ajoute tes choix à decisions.md et les problèmes à problemes.md, en quelques lignes | retro (mattpocock), /verifier en version légère | Toi ou l'IA |
 
 **Skills de fond**, invisibles dans le menu et chargées seules :
 
@@ -157,11 +161,11 @@ Neuf hooks portent les promesses d'Atelier. Ce sont des scripts Node sans dépen
 | PostToolUse · Write, Edit | Lance le formatage et le lint rapides déclarés dans `atelier.json` | Retour immédiat à l'IA, quelle que soit la stack |
 | Stop | Code modifié depuis le dernier passage vert (marqueur posé par PostToolUse) : relance les tests rapides et bloque une fois s'ils échouent. Sans changement, rien ne tourne | L'IA finit son travail avant de rendre la main |
 | SubagentStop | Vérifie le contrat de sortie des agents | Pas de « OK » sans périmètre déclaré |
-| PreToolUse · Write, Edit sur decisions/ | Refuse toute modification d'une décision acceptée ; demande ta confirmation pour passer une décision à acceptée | Toi seul valides, et une décision se remplace au lieu de se réécrire |
-| PreCompact | Écrit un instantané dans STATE : tâche en cours, fichiers modifiés, dernier résultat de tests | Rien n'est perdu à la compaction |
+| PreToolUse · Write, Edit sur docs/adr/, decisions.md et problemes.md | Refuse toute modification d'une ADR acceptée et tout ce qui n'est pas un ajout dans les deux registres ; demande ta confirmation pour passer une décision à acceptée | Toi seul valides, et une décision se remplace au lieu de se réécrire |
+| PreCompact | Écrit un instantané dans l'index : tâche en cours, fichiers modifiés, dernier résultat de tests | Rien n'est perdu à la compaction |
 | PreToolUse · Bash dans un sous-agent (role-guard) | Lit agent\_type et n'autorise que les commandes exactes prévues pour ce rôle ; refuse ; && \| > | Chaque agent reste dans son rôle, même livré par un plugin |
 
-Le hook SessionStart injecte aussi `STATE.md`, l'index des décisions et les règles actives de `LEARNINGS.md`. Ce sont des garde-fous, pas un coffre-fort : l'historique git reste le dernier témoin.
+L'index du projet est chargé par un import dans `CLAUDE.md`, le mécanisme natif de Claude Code : il ne coûte aucun hook et revient après chaque compaction. Ce sont des garde-fous, pas un coffre-fort : l'historique git reste le dernier témoin.
 
 **Permissions.** `/atelier init` ajoute aussi des règles `permissions.deny` dans les réglages Claude Code du projet : lecture des fichiers `.env*`, des clés et des dossiers de secrets. Pour ce qui doit toujours être refusé, le système de permissions est plus fiable qu'un hook.
 
@@ -179,7 +183,7 @@ atelier/
 ├── hooks/
 │   ├── hooks.json
 │   └── scripts/       # Node, sans dépendance
-├── templates/         # STATE, PRODUCT, DESIGN, ARCHITECTURE, SECURITY, PERF, décision
+├── templates/         # INDEX, docs du projet, modèle d'ADR, bloc CLAUDE.md
 ├── bin/atelier.mjs    # init, state, index des décisions
 ├── profiles/          # web (active Modern Web Guidance), puis d'autres au besoin
 ├── vendor/            # copies sélectives de pstack, avec licence et source
