@@ -1,6 +1,6 @@
 # Feuille de route de la V1 · Vérifier
 
-La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la qualité du code et l'adéquation au besoin, avec une mémoire de projet minimale et des garde-fous.
+La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la qualité du code et l'adéquation au besoin, avec une mémoire de projet minimale et des garde-fous. Le détail de la conception est dans [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Porte de sortie
 
@@ -10,14 +10,15 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 ## Lots
 
 - [x] Squelette : manifeste, marketplace avec plugins tiers figés, licence, architecture
-- [x] Templates : `atelier/INDEX.md`, `atelier/docs/` (fonctionnel, maquettes, technique, decisions, problemes), modèle d'ADR, bloc `CLAUDE.md`
-- [x] `atelier.json` : schéma JSON, exemple, commandes sans enchaînement
-- [ ] `bin/atelier.mjs` : `init`, `state`, index des décisions
+- [x] Templates : `atelier/INDEX.md`, `atelier/docs/` (fonctionnel, maquettes, technique, problemes), modèle d'ADR, bloc `CLAUDE.md`
+- [x] Réglage des skills mattpocock : `docs/agents/domain.md` et `docs/agents/issue-tracker.md`
+- [x] `atelier.json` : schéma JSON, exemple, commandes sans enchaînement, bloc `app` borné dans le temps
+- [x] Documentation autonome : [stratégie de coût minimal](COUT-MINIMAL.md), [ce que la sécurité couvre ou non](SECURITE.md)
+- [ ] `bin/atelier.mjs init` : templates, `atelier.json`, `permissions.deny`, bac à sable et `sandbox.credentials`, réglage mattpocock
+- [ ] `bin/with-app.mjs` : démarrage en arrière-plan, attente de `readyUrl`, vérification, arrêt, délai limite
 - [ ] Skills de fond : `atelier-core`, `cout-minimal`
-- [ ] Intégration de `/grill-with-docs` (mattpocock) comme porte d'entrée de toute nouvelle fonctionnalité
-- [ ] Commandes : `/atelier`, `/verifier` (léger et complet), `/decider`, `/fini`
-- [ ] Agents : `besoin`, `qualite` (outils en liste blanche, `maxTurns`, `effort`)
-- [ ] Hooks : SessionStart, Bash (commandes dangereuses, nouvelles dépendances), role-guard, PostToolUse, Stop, décisions, PreCompact
-- [ ] Règles `permissions.deny` posées par `/atelier init`
+- [ ] Commandes : `/atelier`, `/verifier` (léger : 1 contexte ; complet : 4), `/decider`, `/fini`
+- [ ] Agents : `besoin`, `qualite` (outils en liste blanche, `skills` préchargées, `maxTurns`, `effort`)
+- [ ] Hooks : SessionStart, Bash (commandes dangereuses, nouvelles dépendances), role-guard, ADR et `problemes.md`, PostToolUse, Stop, PreCompact
 - [ ] Tests des hooks (entrée JSON → décision attendue)
 - [ ] Trois scénarios pièges dans `tests/scenarios/`

@@ -8,10 +8,23 @@
     "lint": "npm run lint",
     "format": "npx prettier --write {file}",
     "build": "npm run build",
-    "run": "npm run dev",
     "perf": null,
-    "audit": "npm audit --omit=dev"
+    "audit": "npm audit --omit=dev",
+    "e2e": "npx playwright test"
   },
-  "verify": { "default": "light" },
-  "secrets": [".env", ".env.*", "**/*.pem", "**/*.key", "**/secrets/**"]
+  "app": {
+    "run": "npm run dev",
+    "readyUrl": "http://localhost:3000",
+    "timeoutSeconds": 60
+  },
+  "verify": {
+    "default": "light"
+  },
+  "secrets": [
+    ".env",
+    ".env.*",
+    "**/*.pem",
+    "**/*.key",
+    "**/secrets/**"
+  ]
 }

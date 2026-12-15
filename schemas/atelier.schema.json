@@ -4,33 +4,94 @@
   "title": "atelier.json",
   "description": "Configuration d'Atelier pour un projet : profil, commandes autorisées et fichiers protégés.",
   "type": "object",
-  "required": ["version", "commands"],
+  "required": [
+    "version",
+    "commands"
+  ],
   "additionalProperties": false,
   "properties": {
-    "$schema": { "type": "string" },
+    "$schema": {
+      "type": "string"
+    },
     "version": {
       "description": "Version du format de ce fichier.",
       "const": 1
     },
     "profile": {
       "description": "Profil de plateforme. « web » active Modern Web Guidance (V2).",
-      "enum": ["generic", "web"],
+      "enum": [
+        "generic",
+        "web"
+      ],
       "default": "generic"
     },
     "commands": {
       "description": "Commandes du projet. Ce sont les seules que les sous-agents d'Atelier peuvent lancer (hook role-guard). Une commande absente vaut null.",
       "type": "object",
       "additionalProperties": false,
-      "required": ["test"],
+      "required": [
+        "test"
+      ],
       "properties": {
-        "test": { "$ref": "#/$defs/command", "description": "Suite de tests complète." },
-        "testFast": { "$ref": "#/$defs/command", "description": "Tests rapides (moins de 30 s), lancés par le hook Stop. Par défaut : test." },
-        "lint": { "$ref": "#/$defs/command", "description": "Lint de tout le projet." },
-        "format": { "$ref": "#/$defs/command", "description": "Formatage d'un fichier ; {file} est remplacé par son chemin. Lancé après chaque écriture." },
-        "build": { "$ref": "#/$defs/command", "description": "Build de production." },
-        "run": { "$ref": "#/$defs/command", "description": "Lance l'app en local, pour l'agent besoin." },
-        "perf": { "$ref": "#/$defs/command", "description": "Mesure de performance, comparée au budget de technique.md (V2)." },
-        "audit": { "$ref": "#/$defs/command", "description": "Audit des dépendances, pour l'agent securite (V2)." }
+        "test": {
+          "$ref": "#/$defs/command",
+          "description": "Suite de tests complète."
+        },
+        "testFast": {
+          "$ref": "#/$defs/command",
+          "description": "Tests rapides (moins de 30 s), lancés par le hook Stop. Par défaut : test."
+        },
+        "lint": {
+          "$ref": "#/$defs/command",
+          "description": "Lint de tout le projet."
+        },
+        "format": {
+          "$ref": "#/$defs/command",
+          "description": "Formatage d'un fichier ; {file} est remplacé par son chemin. Lancé après chaque écriture."
+        },
+        "build": {
+          "$ref": "#/$defs/command",
+          "description": "Build de production."
+        },
+        "perf": {
+          "$ref": "#/$defs/command",
+          "description": "Mesure de performance, comparée au budget de technique.md (V2)."
+        },
+        "audit": {
+          "$ref": "#/$defs/command",
+          "description": "Audit des dépendances, pour l'agent securite (V2)."
+        },
+        "e2e": {
+          "$ref": "#/$defs/command",
+          "description": "Tests de bout en bout qui ont besoin de l'app lancée. L'agent besoin les lance via bin/with-app.mjs, qui démarre l'app, attend qu'elle réponde puis l'arrête."
+        }
+      }
+    },
+    "app": {
+      "description": "Lancement de l'app pour l'agent besoin. L'app n'est jamais lancée directement : bin/with-app.mjs la démarre en arrière-plan, attend readyUrl, exécute la vérification puis l'arrête, et abandonne après timeoutSeconds.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run",
+        "readyUrl"
+      ],
+      "properties": {
+        "run": {
+          "$ref": "#/$defs/command",
+          "description": "Commande qui lance l'app et ne s'arrête pas seule (ex. npm run dev)."
+        },
+        "readyUrl": {
+          "type": "string",
+          "pattern": "^https?://(localhost|127\\.0\\.0\\.1)(:[0-9]+)?(/.*)?$",
+          "description": "Adresse locale qui répond quand l'app est prête."
+        },
+        "timeoutSeconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 300,
+          "default": 60,
+          "description": "Délai maximum de démarrage et de vérification réunis."
+        }
       }
     },
     "verify": {
@@ -39,22 +100,36 @@
       "properties": {
         "default": {
           "description": "Version de /verifier lancée sans argument. « light » ménage le quota Claude Pro.",
-          "enum": ["light", "full"],
+          "enum": [
+            "light",
+            "full"
+          ],
           "default": "light"
         }
       }
     },
     "secrets": {
-      "description": "Motifs de fichiers que Claude ne doit jamais lire. /atelier init en fait des règles permissions.deny.",
+      "description": "Fichiers que Claude ne doit jamais lire. /atelier init en fait des règles permissions.deny (outil Read) et des entrées sandbox.credentials (commandes Bash sandboxées). Limites : voir docs/SECURITE.md.",
       "type": "array",
-      "items": { "type": "string", "minLength": 1 },
-      "default": [".env", ".env.*", "**/*.pem", "**/*.key", "**/secrets/**"]
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "default": [
+        ".env",
+        ".env.*",
+        "**/*.pem",
+        "**/*.key",
+        "**/secrets/**"
+      ]
     }
   },
   "$defs": {
     "command": {
       "oneOf": [
-        { "type": "null" },
+        {
+          "type": "null"
+        },
         {
           "type": "string",
           "minLength": 1,

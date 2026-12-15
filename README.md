@@ -10,6 +10,7 @@ Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://gi
 
 - **L'humain décide, l'IA propose.** Toute décision coûteuse à défaire passe par toi.
 - **Le repo est la mémoire.** Conception fonctionnelle, maquettes, technique, choix et problèmes rencontrés vivent en markdown dans le projet. Seul un index court est chargé à chaque session.
+- **Coût minimal.** Les projets visent les offres gratuites ; la [stratégie](docs/COUT-MINIMAL.md) est appliquée à chaque nouveau service.
 - **Sobre en tokens.** Pensé pour un abonnement Claude Pro : plafonds par agent, vérification légère par défaut, rien en parallèle sans le demander.
 - **Le déterministe avant le persuasif.** Ce qui doit toujours arriver passe par un hook ou une règle de permission, pas par une consigne.
 - **Rien de tiers sans relecture.** Les plugins externes sont figés à un commit précis dans la marketplace d'Atelier.
@@ -33,8 +34,8 @@ Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://gi
 | `templates/` | Fichiers créés dans un projet par `/atelier init` : index, docs, modèle d'ADR, bloc `CLAUDE.md` |
 | `schemas/` | Schéma JSON d'`atelier.json` ([exemple](atelier.example.json)) |
 | `tests/` | Tests des hooks et scénarios pièges |
-| `docs/` | [Architecture](docs/ARCHITECTURE.md) et feuille de route |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md), [feuille de route](docs/ROADMAP-V1.md), [stratégie de coût minimal](docs/COUT-MINIMAL.md), [sécurité](docs/SECURITE.md) |
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE). Certains fichiers viennent de projets tiers : voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
