@@ -1,0 +1,41 @@
+# Atelier
+
+Un harnais Claude Code pour **concevoir** un projet (fonctionnel, maquette, technique, sécurité, performance) puis **vérifier** que le code est propre et que le besoin est rempli, quelle que soit la stack.
+
+Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://github.com/mattpocock/skills), [frontend-design](https://claude.com/plugins/frontend-design), [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance), les commandes intégrées de Claude Code) et n'ajoute du sur-mesure que là où ils laissent un trou.
+
+> **Statut : V1 en construction.** Rien n'est encore utilisable. Voir [la feuille de route de la V1](docs/ROADMAP-V1.md).
+
+## Partis pris
+
+- **L'humain décide, l'IA propose.** Toute décision coûteuse à défaire passe par toi.
+- **Le repo est la mémoire.** Conception fonctionnelle, maquettes, technique, choix et problèmes rencontrés vivent en markdown dans le projet. Seul un index court est chargé à chaque session.
+- **Coût minimal.** Les projets visent les offres gratuites ; la [stratégie](docs/COUT-MINIMAL.md) est appliquée à chaque nouveau service.
+- **Sobre en tokens.** Pensé pour un abonnement Claude Pro : plafonds par agent, vérification légère par défaut, rien en parallèle sans le demander.
+- **Le déterministe avant le persuasif.** Ce qui doit toujours arriver passe par un hook ou une règle de permission, pas par une consigne.
+- **Rien de tiers sans relecture.** Les plugins externes sont figés à un commit précis dans la marketplace d'Atelier.
+
+## Installation (une fois la V1 livrée)
+
+```txt
+/plugin marketplace add Florian-Sorin/atelier
+/plugin install atelier@atelier
+/atelier init
+```
+
+## Contenu du repo
+
+| Dossier | Rôle |
+| --- | --- |
+| `.claude-plugin/` | Manifeste du plugin et marketplace (avec les plugins tiers figés) |
+| `skills/` | Commandes `/atelier`, `/verifier`, `/decider`, `/fini` et skills de fond |
+| `agents/` | Sous-agents en lecture seule : besoin, qualite… |
+| `hooks/` | Garde-fous déterministes (scripts Node sans dépendance) |
+| `templates/` | Fichiers créés dans un projet par `/atelier init` : index, docs, modèle d'ADR, bloc `CLAUDE.md` |
+| `schemas/` | Schéma JSON d'`atelier.json` ([exemple](atelier.example.json)) |
+| `tests/` | Tests des hooks et scénarios pièges |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md), [feuille de route](docs/ROADMAP-V1.md), [stratégie de coût minimal](docs/COUT-MINIMAL.md), [sécurité](docs/SECURITE.md) |
+
+## Licence
+
+[MIT](LICENSE). Certains fichiers viennent de projets tiers : voir [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

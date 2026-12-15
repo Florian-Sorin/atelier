@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Florian-Sorin/atelier/main/schemas/atelier.schema.json",
+  "version": 1,
+  "profile": "web",
+  "commands": {
+    "test": "npm test",
+    "testFast": "npm run test:unit",
+    "lint": "npm run lint",
+    "format": "npx prettier --write {file}",
+    "build": "npm run build",
+    "perf": null,
+    "audit": "npm audit --omit=dev",
+    "e2e": "npx playwright test"
+  },
+  "app": {
+    "run": "npm run dev",
+    "readyUrl": "http://localhost:3000",
+    "timeoutSeconds": 60
+  },
+  "verify": {
+    "default": "light"
+  },
+  "secrets": [
+    ".env",
+    ".env.*",
+    "**/*.pem",
+    "**/*.key",
+    "**/secrets/**"
+  ]
+}
