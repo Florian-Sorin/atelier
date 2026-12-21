@@ -121,7 +121,7 @@ Atelier a six sous-agents. Chacun existe pour un contexte frais ou un périmètr
 
 Aucune commande d'Atelier n'appelle une skill qui lance ses propres sous-agents, comme `code-review` de mattpocock ou `/code-review` de Claude Code : un sous-agent peut en lancer d'autres jusqu'à trois niveaux, et le coût se multiplierait. L'agent qualite en précharge seulement la discipline (champ `skills`). `/verifier` léger ouvre ainsi un seul contexte, et `/verifier` complet quatre, un par agent.
 
-**L'app ne bloque jamais un agent.** Une commande comme `npm run dev` ne s'arrête pas seule. L'agent besoin ne la lance donc jamais directement : `bin/with-app.mjs` démarre l'app en arrière-plan, attend que `readyUrl` réponde, lance la vérification (tests de bout en bout ou requêtes), puis arrête l'app. Au-delà de `timeoutSeconds`, il abandonne et l'agent note le critère comme « non vérifié ».
+**L'app ne bloque jamais un agent.** Une commande comme `npm run dev` ne s'arrête pas seule. L'agent besoin ne la lance donc jamais directement : `bin/with-app.mjs` démarre l'app en arrière-plan, attend que `readyUrl` réponde, lance la vérification (tests de bout en bout ou requêtes), puis arrête l'app et tout ce qu'elle a lancé. Au-delà de `timeoutSeconds`, il abandonne et l'agent note le critère comme « non vérifié ». La vérification est une clé de `commands` (`--check e2e`) ou une simple requête sur une page (`--path /`), jamais une commande libre. Codes de sortie : 0 réussi, 1 échec, 2 app pas prête, 3 configuration.
 
 **La veille en détail.** Chaque semaine, une tâche planifiée dans le cloud lance l'agent veille. Il lit une liste de sources tenue dans le repo : changelog de Claude Code, docs d'Anthropic, nouvelles versions des plugins figés, annuaires de skills, quelques auteurs suivis. Il compare avec ce qu'Atelier utilise et ouvre au plus une PR, qui contient :
 
@@ -173,7 +173,7 @@ Neuf hooks portent les promesses d'Atelier. Ce sont des scripts Node sans dépen
 
 L'index du projet est chargé par un import dans `CLAUDE.md`, le mécanisme natif de Claude Code : il ne coûte aucun hook et revient après chaque compaction. Ce sont des garde-fous, pas un coffre-fort : l'historique git reste le dernier témoin.
 
-**Secrets.** `/atelier init` pose deux protections complémentaires dans les réglages Claude Code du projet : des règles `permissions.deny` pour l'outil Read, et le bac à sable Bash avec les fichiers secrets masqués (`sandbox.credentials`) pour les commandes comme `cat`, `grep -r` ou un script. Le bac à sable n'est pas une frontière de sécurité, et certains cas restent exposés : [SECURITE.md](SECURITE.md) les liste.
+**Secrets.** `/atelier init` pose deux protections complémentaires : des règles `permissions.deny` pour l'outil Read et le bac à sable Bash dans `.claude/settings.json` (versionné), et les fichiers secrets masqués aux commandes comme `cat`, `grep -r` ou un script (`sandbox.credentials`) dans `.claude/settings.local.json`, parce que ce réglage attend des chemins absolus propres à la machine. Le bac à sable n'est pas une frontière de sécurité, et certains cas restent exposés : [SECURITE.md](SECURITE.md) les liste.
 
 ## Structure du repo et installation
 
@@ -209,7 +209,7 @@ atelier/
 /atelier init
 ```
 
-`/atelier init` crée le dossier `atelier/` à partir des templates, détecte la stack pour proposer un profil, écrit un `atelier.json` que tu valides, pose les règles de permissions et le bac à sable, et fait le réglage que les skills mattpocock attendent : le bloc « Agent skills » de `CLAUDE.md` et les fichiers `docs/agents/domain.md` et `docs/agents/issue-tracker.md` (tickets en markdown local dans `.scratch/`). Il remplace `setup-matt-pocock-skills`, qu'il n'est pas utile de lancer.
+`/atelier init` crée le dossier `atelier/` à partir des templates, détecte la stack pour proposer un profil, écrit un `atelier.json` que tu valides, pose les règles de permissions et le bac à sable, et fait le réglage que les skills mattpocock attendent : le bloc « Agent skills » de `CLAUDE.md` et les fichiers `docs/agents/domain.md` et `docs/agents/issue-tracker.md` (tickets en markdown local dans `.scratch/`). Il remplace `setup-matt-pocock-skills`, qu'il n'est pas utile de lancer. Le travail est fait par `bin/atelier.mjs`, sans IA : il ne remplace aucun fichier existant, complète les réglages sans écraser un choix explicite, et peut se relancer sans risque. `/atelier` sans argument affiche l'état (index, décisions, problèmes, bac à sable).
 
 **Dépendances figées.** La marketplace d'Atelier référence mattpocock/skills, frontend-design et Modern Web Guidance par commit exact (`sha`). En V1, le plugin ne déclare comme dépendance que mattpocock/skills ; les deux autres s'installent avec le profil web en V2. Rien ne bouge tant que tu n'acceptes pas une PR de la veille qui change un commit.
 

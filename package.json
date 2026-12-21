@@ -1,0 +1,10 @@
+{
+  "name": "atelier",
+  "private": true,
+  "type": "module",
+  "description": "Outils Node d'Atelier, sans dépendance. Ce fichier ne sert qu'à lancer les tests.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test "tests/*.test.mjs""
+  }
+}

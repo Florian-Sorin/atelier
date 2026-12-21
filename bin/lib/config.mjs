@@ -1,0 +1,76 @@
+// Lecture et validation d'atelier.json, sans dépendance.
+// Reprend les règles de schemas/atelier.schema.json qui comptent à l'exécution.
+import { readFileSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+
+export const CONFIG_FILE = 'atelier.json';
+export const COMMAND_PATTERN = /^[^;&|<>`$\n]+$/;
+export const COMMAND_KEYS = ['test', 'testFast', 'lint', 'format', 'build', 'perf', 'audit', 'e2e'];
+export const DEFAULT_SECRETS = ['.env', '.env.*', '**/*.pem', '**/*.key', '**/secrets/**'];
+const LOCAL_URL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/;
+
+export class ConfigError extends Error {}
+
+/** Renvoie la liste des erreurs, vide si la configuration est valide. */
+export function validate(config) {
+  const errors = [];
+  if (typeof config !== 'object' || config === null || Array.isArray(config)) return ['atelier.json doit contenir un objet'];
+  const known = ['$schema', 'version', 'profile', 'commands', 'app', 'verify', 'secrets'];
+  for (const key of Object.keys(config)) if (!known.includes(key)) errors.push(`clé inconnue : ${key}`);
+  if (config.version !== 1) errors.push('version doit valoir 1');
+  if (config.profile !== undefined && !['generic', 'web'].includes(config.profile)) errors.push('profile doit valoir generic ou web');
+
+  const checkCommand = (value, where) => {
+    if (value === null) return;
+    if (typeof value !== 'string' || !COMMAND_PATTERN.test(value)) {
+      errors.push(`${where} doit être une commande simple, sans ; & | < > \` $ ni retour à la ligne`);
+    }
+  };
+  const commands = config.commands;
+  if (typeof commands !== 'object' || commands === null || Array.isArray(commands)) {
+    errors.push('commands est obligatoire');
+  } else {
+    if (!('test' in commands)) errors.push('commands.test est obligatoire (null si le projet n\'a pas de tests)');
+    for (const [key, value] of Object.entries(commands)) {
+      if (!COMMAND_KEYS.includes(key)) errors.push(`commande inconnue : commands.${key}`);
+      else checkCommand(value, `commands.${key}`);
+    }
+  }
+
+  if (config.app !== undefined) {
+    const app = config.app;
+    if (typeof app !== 'object' || app === null) errors.push('app doit être un objet');
+    else {
+      for (const key of Object.keys(app)) if (!['run', 'readyUrl', 'timeoutSeconds'].includes(key)) errors.push(`clé inconnue : app.${key}`);
+      if (typeof app.run !== 'string') errors.push('app.run est obligatoire');
+      else checkCommand(app.run, 'app.run');
+      if (typeof app.readyUrl !== 'string' || !LOCAL_URL.test(app.readyUrl)) errors.push('app.readyUrl doit être une URL http(s) sur localhost ou 127.0.0.1');
+      if (app.timeoutSeconds !== undefined && !(Number.isInteger(app.timeoutSeconds) && app.timeoutSeconds >= 5 && app.timeoutSeconds <= 300)) {
+        errors.push('app.timeoutSeconds doit être un entier entre 5 et 300');
+      }
+    }
+  }
+  if (config.verify !== undefined) {
+    const v = config.verify;
+    if (typeof v !== 'object' || v === null || (v.default !== undefined && !['light', 'full'].includes(v.default))) errors.push('verify.default doit valoir light ou full');
+  }
+  if (config.secrets !== undefined && !(Array.isArray(config.secrets) && config.secrets.every((s) => typeof s === 'string' && s.length > 0))) {
+    errors.push('secrets doit être une liste de motifs');
+  }
+  return errors;
+}
+
+/** Charge atelier.json depuis dir. Lève ConfigError si absent ou invalide. */
+export function loadConfig(dir) {
+  const file = join(dir, CONFIG_FILE);
+  if (!existsSync(file)) throw new ConfigError(`${CONFIG_FILE} introuvable dans ${dir}. Lance /atelier init.`);
+  let config;
+  try {
+    config = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new ConfigError(`${CONFIG_FILE} n'est pas du JSON valide : ${err.message}`);
+  }
+  const errors = validate(config);
+  if (errors.length) throw new ConfigError(`${CONFIG_FILE} invalide :\n- ${errors.join('\n- ')}`);
+  return config;
+}
