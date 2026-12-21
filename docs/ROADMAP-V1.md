@@ -14,10 +14,11 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 - [x] Réglage des skills mattpocock : `docs/agents/domain.md` et `docs/agents/issue-tracker.md`
 - [x] `atelier.json` : schéma JSON, exemple, commandes sans enchaînement, bloc `app` borné dans le temps
 - [x] Documentation autonome : [stratégie de coût minimal](COUT-MINIMAL.md), [ce que la sécurité couvre ou non](SECURITE.md)
-- [ ] `bin/atelier.mjs init` : templates, `atelier.json`, `permissions.deny`, bac à sable et `sandbox.credentials`, réglage mattpocock
-- [ ] `bin/with-app.mjs` : démarrage en arrière-plan, attente de `readyUrl`, vérification, arrêt, délai limite
+- [x] `bin/atelier.mjs init` : détection de la stack, templates, `atelier.json`, `permissions.deny`, bac à sable et `sandbox.credentials`, réglage mattpocock ; `status` pour l'état
+- [x] `bin/with-app.mjs` : démarrage en arrière-plan, attente de `readyUrl`, vérification, arrêt du groupe de processus, délai limite
+- [x] Commande `/atelier` (init et état) et tests des scripts (`npm test`)
 - [ ] Skills de fond : `atelier-core`, `cout-minimal`
-- [ ] Commandes : `/atelier`, `/verifier` (léger : 1 contexte ; complet : 4), `/decider`, `/fini`
+- [ ] Commandes : `/verifier` (léger : 1 contexte ; complet : 4), `/decider`, `/fini`
 - [ ] Agents : `besoin`, `qualite` (outils en liste blanche, `skills` préchargées, `maxTurns`, `effort`)
 - [ ] Hooks : SessionStart, Bash (commandes dangereuses, nouvelles dépendances), role-guard, ADR et `problemes.md`, PostToolUse, Stop, PreCompact
 - [ ] Tests des hooks (entrée JSON → décision attendue)
