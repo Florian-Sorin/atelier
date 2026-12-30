@@ -1,6 +1,6 @@
 ---
 name: decider
-description: Soumet une décision longue à défaire à l'utilisateur (carte à choix, recommandation après les options), puis l'écrit en ADR dans docs/adr/. À lancer dès qu'un tel choix apparaît, avant de l'appliquer.
+description: Soumet une décision longue à défaire à l'utilisateur (carte à choix, recommandation après les options), puis l'écrit en ADR dans docs/adr/. Pour « il faut trancher », « on hésite entre », « quelle option ? », et dès qu'un tel choix apparaît, avant de l'appliquer.
 argument-hint: "<la décision à prendre>"
 ---
 

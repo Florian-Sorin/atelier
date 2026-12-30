@@ -1,6 +1,6 @@
 ---
 name: qualite
-description: Relit un diff et dit si le code est propre, correct et sûr. Lecture seule. Lancé par /verifier (léger et complet).
+description: Relit un diff et dit si le code est propre, correct et sûr. Lecture seule. Lancé par /verifier-qualite et /verifier-complet.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium

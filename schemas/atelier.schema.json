@@ -99,21 +99,11 @@
       "type": "string",
       "pattern": "^[A-Za-z][A-Za-z -]{1,40}$",
       "default": "french",
-      "examples": ["french", "english", "spanish"]
-    },
-    "verify": {
-      "type": "object",
-      "additionalProperties": false,
-      "properties": {
-        "default": {
-          "description": "Version de /verifier lancée sans argument. « light » ménage le quota Claude Pro.",
-          "enum": [
-            "light",
-            "full"
-          ],
-          "default": "light"
-        }
-      }
+      "examples": [
+        "french",
+        "english",
+        "spanish"
+      ]
     },
     "secrets": {
       "description": "Fichiers que Claude ne doit jamais lire. /atelier init en fait des règles permissions.deny (outil Read) et des entrées sandbox.credentials (commandes Bash sandboxées). Limites : voir docs/SECURITE.md.",

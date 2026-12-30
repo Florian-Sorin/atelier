@@ -1,6 +1,6 @@
 ---
 name: cout-minimal
-description: Stratégie de coût minimal d'Atelier. À charger avant de proposer un service, une API, un hébergement ou une dépendance qui peut coûter, ou quand l'utilisateur parle de prix ou d'offre gratuite.
+description: Stratégie de coût minimal d'Atelier. À charger avant de proposer un service, une API, un hébergement ou une dépendance qui peut coûter, ou quand l'utilisateur demande « combien ça coûte ? », « c'est gratuit ? », « quel hébergement ? ».
 user-invocable: false
 ---
 

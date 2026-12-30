@@ -21,7 +21,7 @@
 
 ## Non-objectifs
 
-<!-- Ce qui est explicitement dehors. /verifier signale le code qui les franchit. -->
+<!-- Ce qui est explicitement dehors. /verifier-besoin signale le code qui les franchit. -->
 
 ## Critères d'acceptation
 

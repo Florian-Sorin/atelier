@@ -1,6 +1,6 @@
 ---
 name: besoin
-description: Vérifie critère par critère que le produit fait ce que promet atelier/docs/fonctionnel.md, avec des preuves. Lecture seule. Lancé par /verifier besoin et /verifier complet.
+description: Vérifie critère par critère que le produit fait ce que promet atelier/docs/fonctionnel.md, avec des preuves. Lecture seule. Lancé par /verifier-besoin et /verifier-complet.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 effort: medium

@@ -111,7 +111,6 @@ export function detect(dir) {
     commands,
   };
   if (found.app) config.app = found.app;
-  config.verify = { default: 'light' };
   config.secrets = [...DEFAULT_SECRETS];
   return { stack: found.stack, config };
 }

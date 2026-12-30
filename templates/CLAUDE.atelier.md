@@ -8,7 +8,7 @@
 - Une nouvelle fonctionnalité, ou un changement qui touchera trois fichiers ou plus, commence par `/grill-with-docs`, qui écrit la conception au lieu de la laisser dans la conversation. Pas pour un bug, un refactor ou une petite retouche.
 - Commandes du projet (tests, lint, lancement de l'app) : `atelier.json`. N'en invente pas d'autres.
 - Décisions : un choix long à défaire (plus d'une journée de travail, sécurité, données personnelles, argent, nouvelle dépendance ou nouveau service, changement de périmètre) passe par `/decider`, qui te le soumet. Un choix réversible et local à la tâche, fais-le et note-le en une ligne dans « Depuis ta dernière visite » de l'index.
-- En fin de tâche, `/fini` lance `/verifier` léger, met à jour l'index, propose tes choix comme ADR et ajoute les problèmes rencontrés à `problemes.md`, en quelques lignes.
+- En fin de tâche, `/fini` lance `/verifier-qualite`, met à jour l'index, propose tes choix comme ADR et ajoute les problèmes rencontrés à `problemes.md`, en quelques lignes.
 
 ## Coût minimal
 

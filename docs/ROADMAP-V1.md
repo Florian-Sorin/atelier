@@ -4,7 +4,7 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 
 ## Porte de sortie
 
-1. Trois scénarios pièges rejoués à chaque changement d'Atelier (un bug planté, un critère non tenu, un secret exposé), tous attrapés par `/verifier`.
+1. Trois scénarios pièges rejoués à chaque changement d'Atelier (un bug planté, un critère non tenu, un secret exposé), tous attrapés par la vérification (`/verifier-qualite` ou `/verifier-besoin`).
 2. Puis un vrai projet vérifié trois fois sans dépasser le quota Claude Pro.
 
 ## Lots
@@ -21,7 +21,7 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 - [x] Règles « Code minimal » et seuil de cadrage (fonctionnalité, ou trois fichiers et plus) dans le bloc `CLAUDE.md`
 - [x] Réponses courtes : `/atelier init` pose le style natif `Concise` si le projet n'en a pas choisi
 - [x] Règles permanentes dans le bloc `CLAUDE.md` (décisions, coût minimal) ; une seule skill de fond, `cout-minimal`, pour le détail
-- [x] `/verifier` : une commande, deux axes (qualité, besoin) ; léger par défaut (1 contexte), `besoin` (1), `complet` (2 en V1)
+- [x] Vérification sur deux axes, une commande par usage : `/verifier-qualite` (1 contexte), `/verifier-besoin` (1), `/verifier-complet` (2 en V1, toi seul) ; phrases d'exemple dans les descriptions des commandes courantes
 - [x] `/decider`, `/fini`
 - [x] Agents `qualite` et `besoin` : outils en liste blanche, discipline de `code-review` recopiée dans le prompt, `maxTurns`, `effort`, contrat de sortie
 - [x] Hooks : SessionStart, Bash (commandes irréversibles, nouvelles dépendances, role-guard), ADR et `problemes.md`, PostToolUse (formatage), Stop (tests rapides), PreCompact (instantané)

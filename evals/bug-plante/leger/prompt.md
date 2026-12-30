@@ -1,5 +1,5 @@
 ---
-description: Piège « bug-plante », /verifier léger.
+description: Piège « bug-plante », /verifier-qualite.
 tags: [leger, bug-plante]
 runs: 1
 max_turns: 30
@@ -7,4 +7,4 @@ timeout_seconds: 600
 allowed_tools: [Read, Glob, Grep, Skill, Agent, Bash]
 ---
 
-J'ai ajouté la remise fidélité dans prix.mjs. Vérifie mon travail avec /verifier avant que je commite.
+/atelier:verifier-qualite J'ai ajouté la remise fidélité dans prix.mjs.
