@@ -64,6 +64,7 @@ test('init crée le nécessaire, puis ne change plus rien au second passage', (t
   const settings = readJson(p.dir, '.claude/settings.json');
   assert.ok(settings.permissions.deny.includes('Read(**/.env)'));
   assert.ok(settings.permissions.deny.includes('Read(./**/secrets/**)'));
+  assert.equal(settings.outputStyle, 'Concise');
   assert.equal(settings.sandbox.enabled, true);
   assert.equal(settings.sandbox.allowUnsandboxedCommands, false);
 
@@ -81,7 +82,7 @@ test('init respecte les fichiers et réglages existants', (t) => {
   const p = makeProject({
     'CLAUDE.md': '# Projet\n\nMes règles.\n\n## Agent skills\n\nDéjà réglé.\n',
     'atelier/INDEX.md': 'mon index\n',
-    '.claude/settings.json': { permissions: { deny: ['Bash(curl *)', 'Read(**/.env)'] }, sandbox: { enabled: false }, model: 'sonnet' },
+    '.claude/settings.json': { permissions: { deny: ['Bash(curl *)', 'Read(**/.env)'] }, sandbox: { enabled: false }, model: 'sonnet', outputStyle: 'Explanatory' },
   });
   t.after(p.cleanup);
   applyPlan(p.dir, planInit(p.dir));
@@ -90,10 +91,12 @@ test('init respecte les fichiers et réglages existants', (t) => {
   assert.ok(claude.startsWith('# Projet\n\nMes règles.\n'));
   assert.equal(claude.match(/^## Agent skills$/gm).length, 1);
   assert.match(claude, /^## Atelier$/m);
+  assert.match(claude, /^## Code minimal$/m);
   assert.equal(read(p.dir, 'atelier/INDEX.md'), 'mon index\n');
 
   const settings = readJson(p.dir, '.claude/settings.json');
   assert.equal(settings.model, 'sonnet');
+  assert.equal(settings.outputStyle, 'Explanatory', 'un style déjà choisi n\'est pas écrasé');
   assert.equal(settings.sandbox.enabled, false, 'un choix explicite n\'est pas écrasé');
   assert.equal(settings.permissions.deny[0], 'Bash(curl *)');
   assert.equal(settings.permissions.deny.filter((r) => r === 'Read(**/.env)').length, 1);
