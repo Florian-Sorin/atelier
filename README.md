@@ -31,9 +31,10 @@ Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://gi
 | `skills/` | Commandes `/atelier`, `/verifier`, `/decider`, `/fini` et skills de fond |
 | `agents/` | Sous-agents en lecture seule : besoin, qualite… |
 | `hooks/` | Garde-fous déterministes (scripts Node sans dépendance) |
+| `bin/` | `atelier.mjs` (installation et état) et `with-app.mjs` (lance l'app le temps d'une vérification), en Node sans dépendance |
 | `templates/` | Fichiers créés dans un projet par `/atelier init` : index, docs, modèle d'ADR, bloc `CLAUDE.md` |
 | `schemas/` | Schéma JSON d'`atelier.json` ([exemple](atelier.example.json)) |
-| `tests/` | Tests des hooks et scénarios pièges |
+| `tests/` | Tests des scripts (`npm test`, Node 20 ou plus), puis des hooks et scénarios pièges |
 | `docs/` | [Architecture](docs/ARCHITECTURE.md), [feuille de route](docs/ROADMAP-V1.md), [stratégie de coût minimal](docs/COUT-MINIMAL.md), [sécurité](docs/SECURITE.md) |
 
 ## Licence

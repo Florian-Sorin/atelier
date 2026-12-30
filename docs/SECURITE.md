@@ -7,7 +7,7 @@ Atelier réduit les erreurs de Claude. Ce n'est pas une frontière de sécurité
 | Protection | Mécanisme Claude Code | Couvre |
 | --- | --- | --- |
 | Lecture des secrets par l'outil Read | Règles `permissions.deny` du type `Read(./.env)` | Les fichiers listés dans `secrets` d'`atelier.json` |
-| Lecture des secrets par une commande Bash (`cat`, `grep -r`, un script) | Bac à sable Bash activé (`sandbox.enabled`) et fichiers masqués (`sandbox.credentials`) | Les fichiers qui existent au moment de l'init, plus les emplacements d'identifiants que Claude Code masque déjà par défaut |
+| Lecture des secrets par une commande Bash (`cat`, `grep -r`, un script) | Bac à sable Bash activé (`sandbox.enabled`) et fichiers masqués (`sandbox.credentials`, dans `.claude/settings.local.json` car il faut des chemins absolus ; ce fichier est ajouté au `.gitignore`) | Les fichiers qui existent au moment de l'init, plus les emplacements d'identifiants que Claude Code masque déjà par défaut |
 | Commande relancée hors du bac à sable | `sandbox.allowUnsandboxedCommands: false` | Les nouvelles tentatives après un échec |
 | Commandes dangereuses (`rm -rf` hors du projet, `git push --force`, `git reset --hard`) | Hook PreToolUse sur Bash | Les formes que le hook sait lire ; il refuse les enchaînements qu'il ne sait pas découper |
 | Sous-agents hors de leur rôle | Liste blanche d'outils et hook role-guard | Les commandes Bash et les outils des agents d'Atelier |
