@@ -52,8 +52,8 @@ La conception d'une nouvelle fonctionnalité passe par `/grill-with-docs` (mattp
 
 ```txt
 mon-projet/
-├── CLAUDE.md              # bloc Atelier de 8 lignes qui importe atelier/INDEX.md
-├── atelier.json           # profil, commandes autorisées, fichiers secrets
+├── CLAUDE.md              # court bloc Atelier : importe atelier/INDEX.md, fixe les règles et la langue
+├── atelier.json           # profil, langue, commandes autorisées, fichiers secrets
 ├── GLOSSARY.md            # vocabulaire du domaine (grill-with-docs)
 ├── docs/
 │   ├── adr/               # toutes les décisions, une par fichier : seule source des choix
@@ -209,7 +209,11 @@ atelier/
 /atelier init
 ```
 
-`/atelier init` crée le dossier `atelier/` à partir des templates, détecte la stack pour proposer un profil, écrit un `atelier.json` que tu valides, pose les règles de permissions et le bac à sable, et fait le réglage que les skills mattpocock attendent : le bloc « Agent skills » de `CLAUDE.md` et les fichiers `docs/agents/domain.md` et `docs/agents/issue-tracker.md` (tickets en markdown local dans `.scratch/`). Il remplace `setup-matt-pocock-skills`, qu'il n'est pas utile de lancer. Le travail est fait par `bin/atelier.mjs`, sans IA : il ne remplace aucun fichier existant, complète les réglages sans écraser un choix explicite, et peut se relancer sans risque. `/atelier` sans argument affiche l'état (index, décisions, problèmes, bac à sable).
+`/atelier init` crée le dossier `atelier/` à partir des templates, détecte la stack pour proposer un profil, écrit un `atelier.json` que tu valides, pose les règles de permissions et le bac à sable, et fait le réglage que les skills mattpocock attendent : le bloc « Agent skills » de `CLAUDE.md` et les fichiers `docs/agents/domain.md` et `docs/agents/issue-tracker.md` (tickets en markdown local dans `.scratch/`). Il remplace `setup-matt-pocock-skills`, qu'il n'est pas utile de lancer. Le travail est fait par `bin/atelier.mjs`, sans IA : il ne remplace aucun fichier existant, complète les réglages sans écraser un choix explicite, et peut se relancer sans risque.
+
+**Langue de ce que tu lis.** La clé `language` d'`atelier.json` (par défaut `french`) fixe la langue de tout ce que l'humain lit : réponses, questions, comptes rendus, rapports des agents, docs d'`atelier/`, ADR, messages de commit et de PR. Le modèle réfléchit dans la langue de son choix. Atelier s'appuie sur le réglage natif `language` de Claude Code, qu'init recopie dans `.claude/settings.json` (c'est la seule valeur qu'il met à jour : `atelier.json` en est la source), et le bloc `CLAUDE.md` étend la consigne aux fichiers écrits. Les templates restent en français.
+
+`/atelier` sans argument affiche l'état (index, décisions, problèmes, bac à sable).
 
 **Dépendances figées.** La marketplace d'Atelier référence mattpocock/skills, frontend-design et Modern Web Guidance par commit exact (`sha`). En V1, le plugin ne déclare comme dépendance que mattpocock/skills ; les deux autres s'installent avec le profil web en V2. Rien ne bouge tant que tu n'acceptes pas une PR de la veille qui change un commit.
 

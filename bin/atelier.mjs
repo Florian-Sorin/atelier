@@ -7,7 +7,7 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSy
 import { join, dirname, basename, resolve, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
-import { CONFIG_FILE, DEFAULT_SECRETS, validate, loadConfig, ConfigError } from './lib/config.mjs';
+import { CONFIG_FILE, DEFAULT_SECRETS, DEFAULT_LANGUAGE, validate, loadConfig, ConfigError } from './lib/config.mjs';
 import { readDenyRule, findSecretFiles } from './lib/secrets.mjs';
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -105,6 +105,7 @@ export function detect(dir) {
     $schema: 'https://raw.githubusercontent.com/Florian-Sorin/atelier/main/schemas/atelier.schema.json',
     version: 1,
     profile: found.profile,
+    language: DEFAULT_LANGUAGE,
     commands,
   };
   if (found.app) config.app = found.app;
@@ -180,10 +181,12 @@ function planJsonMerge(dir, path, merge) {
   return { path, kind: existsSync(file) ? 'update' : 'create', content: JSON.stringify(next, null, 2) + '\n', note: changes.join(', ') };
 }
 
-/** Réglages partagés (versionnés) : règles Read et bac à sable. */
-function planSettings(dir, secrets) {
+/** Réglages partagés (versionnés) : langue, règles Read et bac à sable. */
+function planSettings(dir, secrets, language) {
   return planJsonMerge(dir, '.claude/settings.json', (s) => {
     const changes = [];
+    // atelier.json est la source de la langue : init la recopie dans le réglage natif de Claude Code.
+    if (s.language !== language) { s.language = language; changes.push(`langue ${language}`); }
     s.permissions = isPlainObject(s.permissions) ? s.permissions : {};
     const deny = Array.isArray(s.permissions.deny) ? s.permissions.deny : [];
     const added = secrets.map(readDenyRule).filter((rule) => !deny.includes(rule));
@@ -263,9 +266,10 @@ export function planInit(dir) {
     if (config.app) warnings.push(`Vérifie app.readyUrl (${config.app.readyUrl}) : le port est deviné.`);
   }
   const secrets = config.secrets ?? DEFAULT_SECRETS;
+  const language = config.language ?? DEFAULT_LANGUAGE;
   actions.push(...planTemplates(dir, projectName(dir)));
   actions.push(planClaudeMd(dir));
-  actions.push(planSettings(dir, secrets));
+  actions.push(planSettings(dir, secrets, language));
   actions.push(planLocalSettings(dir, secrets));
   const gi = planGitignore(dir);
   if (gi) actions.push(gi);
@@ -302,10 +306,13 @@ function formatPlan(plan, dryRun) {
 export function status(dir) {
   const lines = [];
   const issues = [];
+  const settings = readJson(join(dir, '.claude/settings.json')) ?? {};
   try {
     const config = loadConfig(dir);
     const cmds = Object.entries(config.commands).filter(([, v]) => v).map(([k]) => k);
-    lines.push(`atelier.json : profil ${config.profile ?? 'generic'}, commandes ${cmds.join(', ') || 'aucune'}${config.app ? ', app' : ''}`);
+    const language = config.language ?? DEFAULT_LANGUAGE;
+    lines.push(`atelier.json : profil ${config.profile ?? 'generic'}, langue ${language}, commandes ${cmds.join(', ') || 'aucune'}${config.app ? ', app' : ''}`);
+    if (settings.language !== language) issues.push(`langue de .claude/settings.json (${settings.language ?? 'absente'}) différente d'atelier.json (${language}) : relance /atelier init`);
   } catch (err) {
     issues.push(err.message.split('\n')[0]);
   }
@@ -322,7 +329,6 @@ export function status(dir) {
   const realProblems = problems.filter((p) => !/AAAA-MM-JJ/.test(p));
   lines.push(`Problèmes notés : ${realProblems.length}${realProblems.length ? `, dernier « ${realProblems.at(-1).slice(3)} »` : ''}`);
   if (!readText(join(dir, 'CLAUDE.md')).includes('@atelier/INDEX.md')) issues.push('CLAUDE.md n\'importe pas atelier/INDEX.md');
-  const settings = readJson(join(dir, '.claude/settings.json')) ?? {};
   if (settings.sandbox?.enabled !== true) issues.push('bac à sable non activé dans .claude/settings.json');
   const missing = sandboxMissing();
   if (missing.length) issues.push(`bac à sable indisponible ici : il manque ${missing.join(' et ')}`);

@@ -16,6 +16,7 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 - [x] Documentation autonome : [stratégie de coût minimal](COUT-MINIMAL.md), [ce que la sécurité couvre ou non](SECURITE.md)
 - [x] `bin/atelier.mjs init` : détection de la stack, templates, `atelier.json`, `permissions.deny`, bac à sable et `sandbox.credentials`, réglage mattpocock ; `status` pour l'état
 - [x] `bin/with-app.mjs` : démarrage en arrière-plan, attente de `readyUrl`, vérification, arrêt du groupe de processus, délai limite
+- [x] Langue de ce que l'humain lit, réglable dans `atelier.json` (`language`), recopiée dans le réglage natif de Claude Code
 - [x] Commande `/atelier` (init et état) et tests des scripts (`npm test`)
 - [ ] Skills de fond : `atelier-core`, `cout-minimal`
 - [ ] Commandes : `/verifier` (léger : 1 contexte ; complet : 4), `/decider`, `/fini`

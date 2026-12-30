@@ -94,6 +94,13 @@
         }
       }
     },
+    "language": {
+      "description": "Langue de tout ce que l'humain lit : réponses, questions, rapports, docs du dossier atelier/ et ADR. Le modèle réfléchit dans la langue de son choix. Nom de langue en anglais, comme le réglage language de Claude Code, que /atelier init renseigne avec cette valeur.",
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z -]{1,40}$",
+      "default": "french",
+      "examples": ["french", "english", "spanish"]
+    },
     "verify": {
       "type": "object",
       "additionalProperties": false,

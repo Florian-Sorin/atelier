@@ -142,3 +142,26 @@ test('bac à sable : programmes manquants selon la plateforme', () => {
   assert.deepEqual(sandboxMissing('linux', (c) => c !== 'socat'), ['socat']);
   assert.deepEqual(sandboxMissing('win32'), ['WSL2']);
 });
+
+test('langue : atelier.json est la source, init la recopie dans le réglage natif', (t) => {
+  const p = makeProject({ '.claude/settings.json': { language: 'japanese' } });
+  t.after(p.cleanup);
+  applyPlan(p.dir, planInit(p.dir));
+  assert.equal(readJson(p.dir, 'atelier.json').language, 'french');
+  assert.equal(readJson(p.dir, '.claude/settings.json').language, 'french');
+  assert.match(read(p.dir, 'CLAUDE.md'), /réglage `language`/);
+  assert.ok(!status(p.dir).issues.some((i) => /langue/.test(i)));
+
+  const config = readJson(p.dir, 'atelier.json');
+  writeFileSync(join(p.dir, 'atelier.json'), JSON.stringify({ ...config, language: 'english' }));
+  assert.ok(status(p.dir).issues.some((i) => /langue .*french.* différente .*english/.test(i)));
+  applyPlan(p.dir, planInit(p.dir));
+  assert.equal(readJson(p.dir, '.claude/settings.json').language, 'english');
+});
+
+test('langue : une valeur qui n\'est pas un nom de langue est refusée', () => {
+  for (const language of ['', 'fr;rm', 'Écris en français']) {
+    assert.notDeepEqual(validate({ version: 1, language, commands: { test: null } }), [], language);
+  }
+  assert.deepEqual(validate({ version: 1, language: 'brazilian portuguese', commands: { test: null } }), []);
+});

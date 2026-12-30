@@ -2,6 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/Florian-Sorin/atelier/main/schemas/atelier.schema.json",
   "version": 1,
   "profile": "web",
+  "language": "french",
   "commands": {
     "test": "npm test",
     "testFast": "npm run test:unit",

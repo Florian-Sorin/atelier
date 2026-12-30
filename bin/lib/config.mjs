@@ -6,6 +6,8 @@ import { join } from 'node:path';
 export const CONFIG_FILE = 'atelier.json';
 export const COMMAND_PATTERN = /^[^;&|<>`$\n]+$/;
 export const COMMAND_KEYS = ['test', 'testFast', 'lint', 'format', 'build', 'perf', 'audit', 'e2e'];
+export const DEFAULT_LANGUAGE = 'french';
+export const LANGUAGE_PATTERN = /^[A-Za-z][A-Za-z -]{1,40}$/;
 export const DEFAULT_SECRETS = ['.env', '.env.*', '**/*.pem', '**/*.key', '**/secrets/**'];
 const LOCAL_URL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/;
 
@@ -15,10 +17,13 @@ export class ConfigError extends Error {}
 export function validate(config) {
   const errors = [];
   if (typeof config !== 'object' || config === null || Array.isArray(config)) return ['atelier.json doit contenir un objet'];
-  const known = ['$schema', 'version', 'profile', 'commands', 'app', 'verify', 'secrets'];
+  const known = ['$schema', 'version', 'profile', 'language', 'commands', 'app', 'verify', 'secrets'];
   for (const key of Object.keys(config)) if (!known.includes(key)) errors.push(`clé inconnue : ${key}`);
   if (config.version !== 1) errors.push('version doit valoir 1');
   if (config.profile !== undefined && !['generic', 'web'].includes(config.profile)) errors.push('profile doit valoir generic ou web');
+  if (config.language !== undefined && !(typeof config.language === 'string' && LANGUAGE_PATTERN.test(config.language))) {
+    errors.push('language doit être un nom de langue en anglais, par exemple french ou english');
+  }
 
   const checkCommand = (value, where) => {
     if (value === null) return;
