@@ -4,7 +4,7 @@ Atelier reprend des fichiers des projets suivants, sous leur licence d'origine.
 
 ## mattpocock/skills
 
-Fichiers : `templates/agents/domain.md`, `templates/agents/issue-tracker.md` (version v1.3.2).
+Fichiers : `templates/agents/domain.md`, `templates/agents/issue-tracker.md` (version v1.3.2), et la liste d'odeurs de code de la skill `code-review`, traduite et condensée dans `agents/qualite.md`.
 
 ```txt
 MIT License

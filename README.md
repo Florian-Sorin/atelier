@@ -4,7 +4,7 @@ Un harnais Claude Code pour **concevoir** un projet (fonctionnel, maquette, tech
 
 Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://github.com/mattpocock/skills), [frontend-design](https://claude.com/plugins/frontend-design), [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance), les commandes intégrées de Claude Code) et n'ajoute du sur-mesure que là où ils laissent un trou.
 
-> **Statut : V1 en construction.** Rien n'est encore utilisable. Voir [la feuille de route de la V1](docs/ROADMAP-V1.md).
+> **Statut : V1 à l'essai.** `/atelier init`, `/verifier`, `/decider`, `/fini` et les garde-fous sont là ; reste à les éprouver sur un vrai projet et à [mesurer `/verifier`](docs/MESURES.md). Voir [la feuille de route de la V1](docs/ROADMAP-V1.md).
 
 ## Partis pris
 
@@ -28,15 +28,15 @@ Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://gi
 | Dossier | Rôle |
 | --- | --- |
 | `.claude-plugin/` | Manifeste du plugin et marketplace (avec les plugins tiers figés) |
-| `skills/` | Commandes `/atelier`, `/verifier`, `/decider`, `/fini` et skills de fond |
-| `agents/` | Sous-agents en lecture seule : besoin, qualite… |
+| `skills/` | Commandes `/atelier`, `/verifier`, `/decider`, `/fini` et la skill de fond `cout-minimal` |
+| `agents/` | Sous-agents en lecture seule : qualite et besoin, les deux axes de `/verifier` |
 | `hooks/` | Garde-fous déterministes (scripts Node sans dépendance) |
 | `bin/` | `atelier.mjs` (installation et état) et `with-app.mjs` (lance l'app le temps d'une vérification), en Node sans dépendance |
 | `templates/` | Fichiers créés dans un projet par `/atelier init` : index, docs, modèle d'ADR, bloc `CLAUDE.md` |
 | `schemas/` | Schéma JSON d'`atelier.json` ([exemple](atelier.example.json)) |
 | `tests/` | Tests des scripts (`npm test`, Node 20 ou plus), puis des hooks |
-| `evals/` | Scénarios pièges, au format de `claude plugin eval` (à venir avec `/verifier`) |
-| `docs/` | [Architecture](docs/ARCHITECTURE.md), [feuille de route](docs/ROADMAP-V1.md), [stratégie de coût minimal](docs/COUT-MINIMAL.md), [sécurité](docs/SECURITE.md) |
+| `evals/` | Scénarios pièges, au format de `claude plugin eval` ([mesures](docs/MESURES.md)) |
+| `docs/` | [Architecture](docs/ARCHITECTURE.md), [feuille de route](docs/ROADMAP-V1.md), [stratégie de coût minimal](docs/COUT-MINIMAL.md), [sécurité](docs/SECURITE.md), [mesures](docs/MESURES.md) |
 
 ## Licence
 

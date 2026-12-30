@@ -20,9 +20,11 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 - [x] Commande `/atelier` (init et état) et tests des scripts (`npm test`)
 - [x] Règles « Code minimal » et seuil de cadrage (fonctionnalité, ou trois fichiers et plus) dans le bloc `CLAUDE.md`
 - [x] Réponses courtes : `/atelier init` pose le style natif `Concise` si le projet n'en a pas choisi
-- [ ] Skills de fond : `atelier-core`, `cout-minimal`
-- [ ] Commandes : `/verifier` (léger : 1 contexte ; complet : 4), `/decider`, `/fini`
-- [ ] Agents : `besoin`, `qualite` (outils en liste blanche, `skills` préchargées, `maxTurns`, `effort`)
-- [ ] Hooks : SessionStart, Bash (commandes dangereuses, nouvelles dépendances), role-guard, ADR et `problemes.md`, PostToolUse, Stop, PreCompact
-- [ ] Tests des hooks (entrée JSON → décision attendue)
-- [ ] Trois scénarios pièges dans `evals/`, au format natif de `claude plugin eval` (avec `/verifier`, qu'ils testent)
+- [x] Règles permanentes dans le bloc `CLAUDE.md` (décisions, coût minimal) ; une seule skill de fond, `cout-minimal`, pour le détail
+- [x] `/verifier` : une commande, deux axes (qualité, besoin) ; léger par défaut (1 contexte), `besoin` (1), `complet` (2 en V1)
+- [x] `/decider`, `/fini`
+- [x] Agents `qualite` et `besoin` : outils en liste blanche, discipline de `code-review` recopiée dans le prompt, `maxTurns`, `effort`, contrat de sortie
+- [x] Hooks : SessionStart, Bash (commandes irréversibles, nouvelles dépendances, role-guard), ADR et `problemes.md`, PostToolUse (formatage), Stop (tests rapides), PreCompact (instantané)
+- [x] Tests des hooks (entrée JSON → décision attendue), dans `npm test`
+- [x] Trois scénarios pièges dans `evals/`, en versions léger et complet, au format natif de `claude plugin eval`
+- [ ] Première mesure léger contre complet sur les scénarios pièges ([MESURES.md](MESURES.md)), à lancer sur une machine avec bac à sable
