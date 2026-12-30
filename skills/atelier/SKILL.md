@@ -22,7 +22,7 @@ Lance `node "${CLAUDE_SKILL_DIR}/../../bin/atelier.mjs" status` et recopie sa so
 2. Demande à l'utilisateur, en une seule question, de valider ou de corriger la langue de ce qu'il lira (`language`, par défaut `french`) et les commandes proposées (tests, lint, format, lancement de l'app et son port). Les commandes ne peuvent pas contenir `;`, `&`, `|`, `<`, `>`, `` ` `` ni `$` : propose un script du projet à la place d'un enchaînement.
 3. Une fois validé, lance `node "${CLAUDE_SKILL_DIR}/../../bin/atelier.mjs" init`. Si l'utilisateur a corrigé la langue ou des commandes, modifie ensuite `atelier.json`, puis relance init pour recopier la langue dans les réglages : init ne réécrit jamais `atelier.json`.
 4. Termine par trois lignes au plus :
-   - ce qui a été créé ou complété ;
+   - ce qui a été créé ou complété, et si le style `Concise` vient d'être posé, qu'il se change avec `/output-style` ;
    - l'avertissement du bac à sable s'il apparaît, avec la commande d'installation (`sudo apt-get install bubblewrap socat` sur Debian ou Ubuntu) ;
    - la suite : « Relance Claude Code pour charger les réglages, puis décris ta première fonctionnalité avec /grill-with-docs. »
 
