@@ -1,6 +1,6 @@
 # Atelier — Architecture v1
 
-Ce fichier est la référence de la conception d'Atelier. Dernière révision : 15 décembre 2026, après la revue de conception de la V1.
+Ce fichier est la référence de la conception d'Atelier. Dernière révision : 30 décembre 2026, après la comparaison aux dépôts connus.
 
 ## Vision
 
@@ -48,7 +48,7 @@ Une commande d'entrée, `/atelier`, regarde où en est le projet et propose l'é
 
 Atelier garde une trace écrite de la conception fonctionnelle, des maquettes, de la technique, de tes choix et des problèmes rencontrés. Pour ménager le quota Pro, un seul fichier court est chargé à chaque session : `atelier/INDEX.md`. Il dit où en est le projet et quel fichier lire selon la tâche ; le reste se lit à la demande.
 
-La conception d'une nouvelle fonctionnalité passe par `/grill-with-docs` (mattpocock), qui pose les questions une par une et écrit au fil de l'eau le vocabulaire dans `GLOSSARY.md` et les décisions dans `docs/adr/`. Atelier garde ces emplacements standards, parce que d'autres skills de mattpocock (`tdd`, `diagnosing-bugs`…) les lisent. `/atelier init` fait le réglage initial que ces skills attendent (voir Structure du repo).
+La conception d'une nouvelle fonctionnalité, ou d'un changement de trois fichiers et plus, passe par `/grill-with-docs` (mattpocock), qui pose les questions une par une et écrit au fil de l'eau le vocabulaire dans `GLOSSARY.md` et les décisions dans `docs/adr/`. Atelier garde ces emplacements standards, parce que d'autres skills de mattpocock (`tdd`, `diagnosing-bugs`…) les lisent. `/atelier init` fait le réglage initial que ces skills attendent (voir Structure du repo).
 
 ```txt
 mon-projet/
@@ -86,7 +86,7 @@ Quand l'IA bute sur une décision en plein travail, elle écrit la carte, contin
 
 ## Standards repris
 
-Atelier installe quatre sources externes et en emprunte une cinquième. Le mode d'intégration dépend de la confiance qu'on peut accorder à chaque source et du besoin de la modifier.
+Atelier s'appuie sur les sources ci-dessous. Le mode d'intégration dépend de la confiance qu'on peut accorder à chaque source et du besoin de la modifier.
 
 | Source | Ce qu'Atelier prend | Ce qu'il laisse | Intégration |
 | --- | --- | --- | --- |
@@ -95,12 +95,14 @@ Atelier installe quatre sources externes et en emprunte une cinquième. Le mode 
 | [Modern Web Guidance](https://developer.chrome.com/docs/modern-web-guidance) (équipe Chrome) | Plus de 200 guides : CSS, accessibilité, sécurité, Core Web Vitals, compatibilité Baseline ; `legacy-scan` | Tout ce qui sort du web | Plugin, activé seulement par le profil web |
 | Claude Code (intégré) | `/security-review`, `/simplify` | `/code-review`, qui lance lui-même plusieurs sous-agents | Déjà présents, préchargés dans les agents de `/verifier` |
 | [pstack](https://flaviocopes.com/pstack) (Lauren Tan, pour Cursor) | `create-verification-skill`, `blast-radius`, l'idée de `/interrogate` (review qui n'édite jamais), le principe « vérifier l'artefact réel, pas seulement le build » | Les playbooks liés à Cursor et le routage multi-modèles | Copie sélective dans Atelier, avec mention de la source : le portage Claude [pstack-claude](https://github.com/michael-denyer/pstack-claude) est non officiel |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | L'idée d'écrire le moins de code possible, réduite à une courte section « Code minimal » du bloc `CLAUDE.md` | Le plugin, ses commandes et ses hooks | Reformulée, aucun fichier copié |
+| [Elephant-Goldfish](https://github.com/google/elephant-goldfish-model) (Google) | L'idée de faire relire la conception par un agent qui n'a pas suivi la conversation (V2) | Le plugin et ses cinq étapes de revue | Reformulée, aucun fichier copié |
 
 Les recouvrements sont tranchés une fois pour toutes : la review de code passe par l'agent qualite, qui précharge la discipline de `code-review` sans en lancer les sous-agents ; la sécurité par `/security-review` complété de l'agent securite ; le cadrage par `grill-with-docs`.
 
 ## Sous-agents
 
-Atelier a six sous-agents. Chacun existe pour un contexte frais ou un périmètre d'outils étroit, et tous jugent sans écrire dans le code. La conception reste dans le fil principal, parce qu'elle demande un dialogue avec toi.
+Atelier a sept sous-agents. Chacun existe pour un contexte frais ou un périmètre d'outils étroit, et tous jugent sans écrire dans le code. La conception reste dans le fil principal, parce qu'elle demande un dialogue avec toi.
 
 | Agent | Mission | Outils | Modèle | Plafond | Déclenché par |
 | --- | --- | --- | --- | --- | --- |
@@ -108,6 +110,7 @@ Atelier a six sous-agents. Chacun existe pour un contexte frais ou un périmètr
 | qualite | Relit le diff avec la discipline de `code-review` et `/simplify` préchargée ; ne lance aucun sous-agent | Read, Grep, Glob, Bash (tests et lint seulement) | Sonnet en léger, le plus fort de ton offre en complet | 15 tours | `/verifier` |
 | securite | Secrets, authentification, injections, accès aux données, dépendances ; s'appuie sur `/security-review` | Read, Grep, Glob, Bash (audit seulement) | Sonnet | 15 tours | `/verifier` complet, `/menaces` |
 | perf | Mesure contre le budget de `/budget-perf` (Lighthouse en web, temps et mémoire ailleurs) | Read, Grep, Glob, Bash (mesures seulement) | Haiku | 10 tours | `/verifier` complet |
+| relecteur | Lit `fonctionnel.md` sans la conversation qui l'a produit et liste les ambiguïtés et les manques avant le code | Read, Grep, Glob | Sonnet | 10 tours | `/cadrer`, sur demande |
 | eclaireur | Explore un code ou un repo externe et rend une synthèse | Read, Grep, Glob, WebFetch, WebSearch | Haiku | 10 tours | `/archi`, à la demande |
 | veille | Repère les nouvelles pratiques IA et propose des mises à jour d'Atelier | WebFetch, WebSearch, lecture du repo Atelier | Sonnet | 25 tours | Une fois par semaine, et `/veille` |
 
@@ -138,7 +141,7 @@ Atelier ajoute dix commandes et deux skills de fond. Chaque commande orchestre d
 | Commande | Rôle | Appelle | Lancée par |
 | --- | --- | --- | --- |
 | `/atelier` | Fait le point sur le projet et propose l'étape suivante | Lecture des fichiers du projet | Toi |
-| `/cadrer` | Problème, cible, V1, non-objectifs, critères d'acceptation testables | `grill-with-docs` | Toi seul |
+| `/cadrer` | Problème, cible, V1, non-objectifs, critères d'acceptation testables ; propose une relecture par un regard neuf | `grill-with-docs`, agent relecteur | Toi seul |
 | `/maquette` | Écrans clés, tokens, prototype jetable | frontend-design, `prototype`, Modern Web Guidance | Toi seul |
 | `/archi` | Architecture, données, services ; chaque service comparé à la stratégie coût | `codebase-design`, `domain-modeling`, agent eclaireur | Toi seul |
 | `/menaces` | Modèle de menaces en une page : actifs, acteurs, scénarios, parades | Agent securite | Toi seul |
@@ -185,7 +188,7 @@ atelier/
 │   ├── plugin.json
 │   └── marketplace.json
 ├── skills/            # atelier, cadrer, maquette, archi, menaces, budget-perf, verifier, decider, fini, veille, atelier-core, cout-minimal
-├── agents/            # besoin, qualite, securite, perf, eclaireur, veille
+├── agents/            # besoin, qualite, securite, perf, relecteur, eclaireur, veille
 ├── hooks/
 │   ├── hooks.json
 │   └── scripts/       # Node, sans dépendance
@@ -198,7 +201,8 @@ atelier/
 ├── profiles/          # web (active Modern Web Guidance), puis d'autres au besoin
 ├── vendor/            # copies sélectives de pstack, avec licence et source
 ├── veille/SOURCES.md  # ce que surveille l'agent veille
-└── tests/             # tests des hooks + scénarios des commandes
+├── evals/             # scénarios pièges, au format de claude plugin eval
+└── tests/             # tests des scripts et des hooks
 ```
 
 **Installation sur un projet**
@@ -213,6 +217,8 @@ atelier/
 
 **Langue de ce que tu lis.** La clé `language` d'`atelier.json` (par défaut `french`) fixe la langue de tout ce que l'humain lit : réponses, questions, comptes rendus, rapports des agents, docs d'`atelier/`, ADR, messages de commit et de PR. Le modèle réfléchit dans la langue de son choix. Atelier s'appuie sur le réglage natif `language` de Claude Code, qu'init recopie dans `.claude/settings.json` (c'est la seule valeur qu'il met à jour : `atelier.json` en est la source), et le bloc `CLAUDE.md` étend la consigne aux fichiers écrits. Les templates restent en français.
 
+**Longueur des réponses.** Init pose le style natif [`Concise`](https://code.claude.com/docs/en/output-styles) dans `.claude/settings.json` : le résultat d'abord, sans préambule ni récapitulatif. Il ne touche pas à un style déjà choisi dans ce fichier, et `/output-style` en change à tout moment. Ce style ne s'applique pas aux sous-agents, dont le format est fixé par le contrat de sortie.
+
 `/atelier` sans argument affiche l'état (index, décisions, problèmes, bac à sable).
 
 **Dépendances figées.** La marketplace d'Atelier référence mattpocock/skills, frontend-design et Modern Web Guidance par commit exact (`sha`). En V1, le plugin ne déclare comme dépendance que mattpocock/skills ; les deux autres s'installent avec le profil web en V2. Rien ne bouge tant que tu n'acceptes pas une PR de la veille qui change un commit.
@@ -224,10 +230,17 @@ Atelier avance en trois versions, chacune fermée par une porte à franchir sur 
 | Version | Contenu | Porte de sortie |
 | --- | --- | --- |
 | V1 · Vérifier | Plugins tiers figés, dossier atelier/ et templates, réglage mattpocock, `/decider`, `/fini`, `atelier.json`, `with-app`, `/atelier`, `/verifier` avec les agents besoin et qualite, hooks SessionStart, Bash, role-guard, ADR, PostToolUse et Stop, permissions et bac à sable, trois scénarios pièges | Trois scénarios pièges rejoués à chaque changement d'Atelier (un bug planté, un critère non tenu, un secret exposé), tous attrapés par /verifier ; puis un vrai projet vérifié trois fois sans dépasser ton quota Pro |
-| V2 · Concevoir | `/cadrer`, `/maquette`, `/archi`, `/menaces`, `/budget-perf` ; agents securite, perf et eclaireur ; profil web ; hook SubagentStop | Un projet conçu de bout en bout avec Atelier |
+| V2 · Concevoir | `/cadrer`, `/maquette`, `/archi`, `/menaces`, `/budget-perf` ; agents securite, perf, relecteur et eclaireur ; profil web ; hook SubagentStop | Un projet conçu de bout en bout avec Atelier |
 | V3 · Se tenir à jour | Agent veille et tâche hebdomadaire, `/veille`, prix de `COUT-MINIMAL.md` revérifiés par la veille | Quatre semaines de veille, et au moins une PR utile fusionnée |
 
 La V1 commence par la vérification parce qu'elle sert dès maintenant sur des projets existants, alors que la conception ne sert qu'au prochain projet neuf.
+
+**Tester Atelier.** Les trois scénarios pièges vivent dans `evals/`, au format natif de [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals), au lieu d'un lanceur maison. Chaque exécution compte dans le quota Pro, d'où deux usages :
+
+- à chaque changement : `claude plugin eval . --scaffold --runs 1 --ablation none`, soit une exécution par scénario ;
+- à chaque version : la comparaison complète avec et sans Atelier (`--ablation with-without`, trois passages), soit 18 exécutions pour trois scénarios.
+
+`--scaffold` autorise les scripts qui préparent les projets pièges. Les outils que les scénarios utilisent au-delà de la lecture s'accordent avec `--allow-tools`. Les scripts et les hooks restent couverts par `npm test`, sans quota.
 
 **Questions ouvertes**
 

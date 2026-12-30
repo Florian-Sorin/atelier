@@ -18,9 +18,11 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 - [x] `bin/with-app.mjs` : démarrage en arrière-plan, attente de `readyUrl`, vérification, arrêt du groupe de processus, délai limite
 - [x] Langue de ce que l'humain lit, réglable dans `atelier.json` (`language`), recopiée dans le réglage natif de Claude Code
 - [x] Commande `/atelier` (init et état) et tests des scripts (`npm test`)
+- [x] Règles « Code minimal » et seuil de cadrage (fonctionnalité, ou trois fichiers et plus) dans le bloc `CLAUDE.md`
+- [x] Réponses courtes : `/atelier init` pose le style natif `Concise` si le projet n'en a pas choisi
 - [ ] Skills de fond : `atelier-core`, `cout-minimal`
 - [ ] Commandes : `/verifier` (léger : 1 contexte ; complet : 4), `/decider`, `/fini`
 - [ ] Agents : `besoin`, `qualite` (outils en liste blanche, `skills` préchargées, `maxTurns`, `effort`)
 - [ ] Hooks : SessionStart, Bash (commandes dangereuses, nouvelles dépendances), role-guard, ADR et `problemes.md`, PostToolUse, Stop, PreCompact
 - [ ] Tests des hooks (entrée JSON → décision attendue)
-- [ ] Trois scénarios pièges dans `tests/scenarios/`
+- [ ] Trois scénarios pièges dans `evals/`, au format natif de `claude plugin eval` (avec `/verifier`, qu'ils testent)

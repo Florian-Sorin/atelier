@@ -13,6 +13,8 @@ import { readDenyRule, findSecretFiles } from './lib/secrets.mjs';
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES = join(PLUGIN_ROOT, 'templates');
 const INDEX_MAX_LINES = 50;
+// Style natif de Claude Code : le résultat d'abord, sans préambule ni récapitulatif.
+const DEFAULT_OUTPUT_STYLE = 'Concise';
 
 // ---------- Détection de la stack ----------
 
@@ -181,12 +183,13 @@ function planJsonMerge(dir, path, merge) {
   return { path, kind: existsSync(file) ? 'update' : 'create', content: JSON.stringify(next, null, 2) + '\n', note: changes.join(', ') };
 }
 
-/** Réglages partagés (versionnés) : langue, règles Read et bac à sable. */
+/** Réglages partagés (versionnés) : langue, style de réponse, règles Read et bac à sable. */
 function planSettings(dir, secrets, language) {
   return planJsonMerge(dir, '.claude/settings.json', (s) => {
     const changes = [];
     // atelier.json est la source de la langue : init la recopie dans le réglage natif de Claude Code.
     if (s.language !== language) { s.language = language; changes.push(`langue ${language}`); }
+    if (s.outputStyle === undefined) { s.outputStyle = DEFAULT_OUTPUT_STYLE; changes.push(`style ${DEFAULT_OUTPUT_STYLE}`); }
     s.permissions = isPlainObject(s.permissions) ? s.permissions : {};
     const deny = Array.isArray(s.permissions.deny) ? s.permissions.deny : [];
     const added = secrets.map(readDenyRule).filter((rule) => !deny.includes(rule));
