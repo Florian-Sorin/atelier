@@ -344,6 +344,8 @@ function secretToolsMissing() {
 async function setupSecrets(dir, dryRun) {
   const { secretVars } = loadConfig(dir);
   if (!secretVars?.length) throw new ConfigError('Aucun secret déclaré : ajoute secretVars dans atelier.json (voir docs/SECURITE.md).');
+  // Sans bac à sable, charger les vraies valeurs les montrerait à Claude.
+  if (readJson(join(dir, '.claude/settings.json'))?.sandbox?.enabled !== true) throw new ConfigError('Bac à sable non activé dans .claude/settings.json : lance d\'abord /atelier init. Rien n\'a été écrit.');
   const plan = planSecrets(dir, { project: projectName(dir), secretVars });
   const out = ['Secrets déclarés dans atelier.json, et seuls sites qui recevront la vraie valeur :'];
   for (const e of plan.entries) out.push(`  ${e.name} → ${e.hosts.join(', ')}  (pass : ${e.entry}, ${e.stored ? 'déjà rangé' : 'à saisir'})`);

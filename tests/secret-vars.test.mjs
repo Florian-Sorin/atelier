@@ -91,6 +91,8 @@ test('secrets : .envrc garde le reste du fichier quand la liste change', (t) => 
 test('secrets : refuse d\'écrire sans humain devant le terminal', (t) => {
   const s = setup(t, [MAIL]);
   const run = (...args) => spawnSync('node', [ATELIER, 'secrets', ...args, '--dir', s.dir], { encoding: 'utf8', env: { ...process.env, ...s.env } });
+  assert.match(run('--dry-run').stderr, /Bac à sable non activé/);
+  applyPlan(s.dir, planInit(s.dir));
   const r = run();
   assert.equal(r.status, 3);
   assert.match(r.stderr, /dans un terminal/);
