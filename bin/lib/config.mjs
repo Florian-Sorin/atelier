@@ -17,7 +17,7 @@ export class ConfigError extends Error {}
 export function validate(config) {
   const errors = [];
   if (typeof config !== 'object' || config === null || Array.isArray(config)) return ['atelier.json doit contenir un objet'];
-  const known = ['$schema', 'version', 'profile', 'language', 'commands', 'app', 'verify', 'secrets'];
+  const known = ['$schema', 'version', 'profile', 'language', 'commands', 'app', 'secrets'];
   for (const key of Object.keys(config)) if (!known.includes(key)) errors.push(`clé inconnue : ${key}`);
   if (config.version !== 1) errors.push('version doit valoir 1');
   if (config.profile !== undefined && !['generic', 'web'].includes(config.profile)) errors.push('profile doit valoir generic ou web');
@@ -54,10 +54,6 @@ export function validate(config) {
         errors.push('app.timeoutSeconds doit être un entier entre 5 et 300');
       }
     }
-  }
-  if (config.verify !== undefined) {
-    const v = config.verify;
-    if (typeof v !== 'object' || v === null || (v.default !== undefined && !['light', 'full'].includes(v.default))) errors.push('verify.default doit valoir light ou full');
   }
   if (config.secrets !== undefined && !(Array.isArray(config.secrets) && config.secrets.every((s) => typeof s === 'string' && s.length > 0))) {
     errors.push('secrets doit être une liste de motifs');
