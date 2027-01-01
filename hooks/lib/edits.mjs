@@ -29,7 +29,7 @@ export function afterEdit(input, ctx) {
   let message = null;
   const format = ctx.config.commands?.format;
   if (format && existsSync(target.abs)) {
-    const r = runCommand(format.replaceAll('{file}', shellQuote(target.abs)), ctx.projectDir, FORMAT_TIMEOUT_MS);
+    const r = runCommand(format.replaceAll('{file}', shellQuote(target.abs)), ctx.projectDir, FORMAT_TIMEOUT_MS, ctx.config.secretVars);
     const ext = extname(target.rel) || target.rel;
     state.formatFailed ??= [];
     if (!r.ok && !state.formatFailed.includes(ext)) {
@@ -47,7 +47,7 @@ export function beforeStop(input, ctx) {
   if (!state.dirty) return null;
   const command = ctx.config.commands?.testFast ?? ctx.config.commands?.test;
   if (!command) return null;
-  const r = runCommand(command, ctx.projectDir, TEST_TIMEOUT_MS);
+  const r = runCommand(command, ctx.projectDir, TEST_TIMEOUT_MS, ctx.config.secretVars);
   state.lastTest = { ok: r.ok, command, at: new Date().toISOString() };
   if (r.ok) state.dirty = false;
   writeState(input.session_id, state);

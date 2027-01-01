@@ -2,28 +2,26 @@
 // Atelier : installation sur un projet et état rapide, sans dépendance.
 //   node bin/atelier.mjs init [--dry-run] [--dir <projet>]
 //   node bin/atelier.mjs status [--dir <projet>]
+//   node bin/atelier.mjs secrets [--dry-run] [--dir <projet>]   (à lancer soi-même, dans un terminal)
 // init ne remplace jamais un fichier existant : il crée ce qui manque et complète les réglages.
 import { existsSync, readFileSync, writeFileSync, mkdirSync, readdirSync, statSync } from 'node:fs';
 import { join, dirname, basename, resolve, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { createInterface } from 'node:readline/promises';
 import { CONFIG_FILE, DEFAULT_SECRETS, DEFAULT_LANGUAGE, validate, loadConfig, ConfigError } from './lib/config.mjs';
 import { readDenyRule, findSecretFiles } from './lib/secrets.mjs';
+import { isPlainObject, planJsonMerge, readJson, readText } from './lib/plan.mjs';
+import { mergeProjectSettings, passStore, planSecrets, secretVarIssues } from './lib/secret-vars.mjs';
 
 const PLUGIN_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMPLATES = join(PLUGIN_ROOT, 'templates');
 const INDEX_MAX_LINES = 50;
 // Style natif de Claude Code : le résultat d'abord, sans préambule ni récapitulatif.
 const DEFAULT_OUTPUT_STYLE = 'Concise';
+const SECRETS_COMMAND = `node "${join(PLUGIN_ROOT, 'bin/atelier.mjs')}" secrets`;
 
 // ---------- Détection de la stack ----------
-
-function readJson(file) {
-  try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; }
-}
-function readText(file) {
-  try { return readFileSync(file, 'utf8'); } catch { return ''; }
-}
 
 const WEB_DEPS = ['react', 'vue', 'svelte', 'next', 'nuxt', 'vite', 'astro', '@angular/core', 'solid-js', 'preact', '@sveltejs/kit', '@remix-run/react'];
 
@@ -120,7 +118,6 @@ function projectName(dir) {
 }
 
 // ---------- Plan d'installation ----------
-// Chaque action : { path, kind: 'create' | 'update' | 'keep', content?, note? }
 
 function listFiles(dir) {
   const out = [];
@@ -167,23 +164,8 @@ function planClaudeMd(dir) {
   return { path, kind: 'update', content: current + sep + block, note: `ajout de ${missing.map((s) => s.split('\n')[0].trim()).join(', ')}` };
 }
 
-const isPlainObject = (v) => typeof v === 'object' && v !== null && !Array.isArray(v);
-
-function planJsonMerge(dir, path, merge) {
-  const file = join(dir, path);
-  let current = {};
-  if (existsSync(file)) {
-    current = readJson(file);
-    if (!isPlainObject(current)) return { path, kind: 'keep', note: 'JSON illisible, laissé tel quel : à corriger à la main' };
-  }
-  const next = structuredClone(current);
-  const changes = merge(next);
-  if (!changes.length) return { path, kind: 'keep' };
-  return { path, kind: existsSync(file) ? 'update' : 'create', content: JSON.stringify(next, null, 2) + '\n', note: changes.join(', ') };
-}
-
 /** Réglages partagés (versionnés) : langue, style de réponse, règles Read et bac à sable. */
-function planSettings(dir, secrets, language) {
+function planSettings(dir, secrets, language, secretVars) {
   return planJsonMerge(dir, '.claude/settings.json', (s) => {
     const changes = [];
     // atelier.json est la source de la langue : init la recopie dans le réglage natif de Claude Code.
@@ -199,6 +181,7 @@ function planSettings(dir, secrets, language) {
     s.sandbox = isPlainObject(s.sandbox) ? s.sandbox : {};
     if (s.sandbox.enabled === undefined) { s.sandbox.enabled = true; changes.push('bac à sable activé'); }
     if (s.sandbox.allowUnsandboxedCommands === undefined) { s.sandbox.allowUnsandboxedCommands = false; changes.push('pas de relance hors bac à sable'); }
+    changes.push(...mergeProjectSettings(s, secretVars));
     return changes;
   });
 }
@@ -271,7 +254,7 @@ export function planInit(dir) {
   const language = config.language ?? DEFAULT_LANGUAGE;
   actions.push(...planTemplates(dir, projectName(dir)));
   actions.push(planClaudeMd(dir));
-  actions.push(planSettings(dir, secrets, language));
+  actions.push(planSettings(dir, secrets, language, config.secretVars));
   actions.push(planLocalSettings(dir, secrets));
   const gi = planGitignore(dir);
   if (gi) actions.push(gi);
@@ -285,15 +268,19 @@ export function planInit(dir) {
 export function applyPlan(dir, plan) {
   for (const action of plan.actions) {
     if (action.kind === 'keep') continue;
-    const file = join(dir, action.path);
+    const file = resolve(dir, action.path);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, action.content);
   }
 }
 
-function formatPlan(plan, dryRun) {
+function formatActions(actions, dryRun) {
   const label = { create: dryRun ? 'à créer' : 'créé', update: dryRun ? 'à compléter' : 'complété', keep: 'inchangé' };
-  const lines = plan.actions.map((a) => `  ${label[a.kind].padEnd(11)}  ${a.path}${a.note ? `  (${a.note})` : ''}`);
+  return actions.map((a) => `  ${label[a.kind].padEnd(11)}  ${a.path}${a.note ? `  (${a.note})` : ''}`);
+}
+
+function formatPlan(plan, dryRun) {
+  const lines = formatActions(plan.actions, dryRun);
   const changed = plan.actions.filter((a) => a.kind !== 'keep').length;
   const out = [dryRun ? `Atelier init, aperçu : ${changed} fichier(s) à écrire.` : `Atelier init : ${changed} fichier(s) écrit(s).`, ...lines];
   const created = plan.actions.find((a) => a.path === CONFIG_FILE && a.kind === 'create');
@@ -309,8 +296,9 @@ export function status(dir) {
   const lines = [];
   const issues = [];
   const settings = readJson(join(dir, '.claude/settings.json')) ?? {};
+  let config;
   try {
-    const config = loadConfig(dir);
+    config = loadConfig(dir);
     const cmds = Object.entries(config.commands).filter(([, v]) => v).map(([k]) => k);
     const language = config.language ?? DEFAULT_LANGUAGE;
     lines.push(`atelier.json : profil ${config.profile ?? 'generic'}, langue ${language}, commandes ${cmds.join(', ') || 'aucune'}${config.app ? ', app' : ''}`);
@@ -334,7 +322,53 @@ export function status(dir) {
   if (settings.sandbox?.enabled !== true) issues.push('bac à sable non activé dans .claude/settings.json');
   const missing = sandboxMissing();
   if (missing.length) issues.push(`bac à sable indisponible ici : il manque ${missing.join(' et ')}`);
+  issues.push(...secretVarIssues(dir, config?.secretVars, SECRETS_COMMAND));
   return { lines, issues };
+}
+
+// ---------- Secrets ----------
+
+const DOTENV = /(^|\/)\.env(\.(?!example$|sample$|template$)[^/]*)?$/;
+
+/** Ce qui manque sur la machine pour ranger et charger les secrets. */
+function secretToolsMissing() {
+  const missing = ['pass', 'direnv'].filter((c) => !hasCommand(c));
+  if (missing.length) return `Il manque ${missing.join(' et ')}. Sur Debian ou Ubuntu : sudo apt-get install ${missing.join(' ')}`;
+  if (!existsSync(join(passStore(), '.gpg-id'))) {
+    return 'pass n\'est pas encore initialisé. Crée une clé avec « gpg --full-generate-key », puis lance « pass init <ton adresse> ».';
+  }
+  return null;
+}
+
+/** Met en place les secrets. La valeur est saisie dans pass : ce script ne la voit jamais. */
+async function setupSecrets(dir, dryRun) {
+  const { secretVars } = loadConfig(dir);
+  if (!secretVars?.length) throw new ConfigError('Aucun secret déclaré : ajoute secretVars dans atelier.json (voir docs/SECURITE.md).');
+  const plan = planSecrets(dir, { project: projectName(dir), secretVars });
+  const out = ['Secrets déclarés dans atelier.json, et seuls sites qui recevront la vraie valeur :'];
+  for (const e of plan.entries) out.push(`  ${e.name} → ${e.hosts.join(', ')}  (pass : ${e.entry}, ${e.stored ? 'déjà rangé' : 'à saisir'})`);
+  out.push('', 'Fichiers :', ...formatActions(plan.actions, true));
+  const leftovers = findSecretFiles(dir, ['.env', '.env.*']).filter((f) => DOTENV.test(f));
+  if (leftovers.length) plan.warnings.push(`${leftovers.join(', ')} : Claude et l'app qu'il lance ne peuvent pas lire ces fichiers. Mets leurs valeurs non secrètes dans .envrc, puis retire-en les secrets.`);
+  if (plan.warnings.length) out.push('', 'À noter :', ...plan.warnings.map((w) => `  - ${w}`));
+  console.log(out.join('\n'));
+  if (dryRun) return 0;
+
+  // Claude peut modifier atelier.json : la liste des sites doit être relue par un humain.
+  if (!process.stdin.isTTY || !process.stdout.isTTY) throw new ConfigError('\nÀ lancer toi-même dans un terminal, hors de Claude Code : rien n\'a été écrit.');
+  const missing = secretToolsMissing();
+  if (missing) throw new ConfigError(`\n${missing}\nRien n'a été écrit.`);
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await rl.question('\nCes sites sont-ils les bons ? [o/N] ');
+  rl.close();
+  if (!/^(o|oui|y|yes)$/i.test(answer.trim())) { console.log('Rien n\'a été écrit.'); return 1; }
+
+  for (const e of plan.entries.filter((x) => !x.stored)) {
+    if (spawnSync('pass', ['insert', e.entry], { stdio: 'inherit' }).status !== 0) throw new ConfigError(`${e.name} n'a pas été rangé dans pass. Relance la commande pour reprendre.`);
+  }
+  applyPlan(dir, plan);
+  console.log('\nC\'est en place. Relis .envrc, lance « direnv allow », puis démarre Claude Code depuis ce terminal.');
+  return 0;
 }
 
 // ---------- Ligne de commande ----------
@@ -349,7 +383,7 @@ function parseArgs(argv) {
   return args;
 }
 
-function main(argv) {
+async function main(argv) {
   const args = parseArgs(argv);
   if (!existsSync(args.dir) || !statSync(args.dir).isDirectory()) throw new ConfigError(`dossier introuvable : ${args.dir}`);
   if (args.command === 'init') {
@@ -363,13 +397,14 @@ function main(argv) {
     console.log([...lines, ...(issues.length ? ['', 'À corriger :', ...issues.map((i) => `  - ${i}`)] : ['', 'Rien à corriger.'])].join('\n'));
     return issues.length ? 1 : 0;
   }
-  console.error('Usage : atelier.mjs init [--dry-run] [--dir <projet>] | status [--dir <projet>]');
+  if (args.command === 'secrets') return setupSecrets(args.dir, args.dryRun);
+  console.error('Usage : atelier.mjs init [--dry-run] [--dir <projet>] | status [--dir <projet>] | secrets [--dry-run] [--dir <projet>]');
   return 3;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   try {
-    process.exitCode = main(process.argv.slice(2));
+    process.exitCode = await main(process.argv.slice(2));
   } catch (err) {
     if (!(err instanceof ConfigError)) throw err;
     console.error(err.message);

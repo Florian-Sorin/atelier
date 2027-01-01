@@ -13,6 +13,7 @@ Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://gi
 - **Coût minimal.** Les projets visent les offres gratuites ; la [stratégie](docs/COUT-MINIMAL.md) est appliquée à chaque nouveau service.
 - **Sobre en tokens.** Pensé pour un abonnement Claude Pro : plafonds par agent, vérification légère par défaut, rien en parallèle sans le demander.
 - **Le déterministe avant le persuasif.** Ce qui doit toujours arriver passe par un hook ou une règle de permission, pas par une consigne.
+- **Des secrets utilisables, mais illisibles.** L'app lancée par Claude reçoit une fausse clé, remplacée par la vraie seulement dans les requêtes vers les sites que tu as prévus ([mise en place et limites](docs/SECURITE.md#des-secrets-utilisables-mais-illisibles)).
 - **Rien de tiers sans relecture.** Les plugins externes sont figés à un commit précis dans la marketplace d'Atelier.
 
 ## Installation (une fois la V1 livrée)
@@ -31,7 +32,7 @@ Atelier assemble les meilleurs standards publics ([mattpocock/skills](https://gi
 | `skills/` | Commandes `/atelier`, `/verifier-qualite`, `/verifier-besoin`, `/verifier-complet`, `/decider`, `/fini` et la skill de fond `cout-minimal` |
 | `agents/` | Sous-agents en lecture seule : qualite et besoin, les deux axes de la vérification |
 | `hooks/` | Garde-fous déterministes (scripts Node sans dépendance) |
-| `bin/` | `atelier.mjs` (installation et état) et `with-app.mjs` (lance l'app le temps d'une vérification), en Node sans dépendance |
+| `bin/` | `atelier.mjs` (installation, état et secrets) et `with-app.mjs` (lance l'app le temps d'une vérification), en Node sans dépendance |
 | `templates/` | Fichiers créés dans un projet par `/atelier init` : index, docs, modèle d'ADR, bloc `CLAUDE.md` |
 | `schemas/` | Schéma JSON d'`atelier.json` ([exemple](atelier.example.json)) |
 | `tests/` | Tests des scripts (`npm test`, Node 20 ou plus), puis des hooks |

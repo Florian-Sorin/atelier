@@ -119,9 +119,41 @@
         "**/*.key",
         "**/secrets/**"
       ]
+    },
+    "secretVars": {
+      "description": "Secrets que l'app peut utiliser sans que Claude les voie. Seulement des noms et des sites, jamais de valeur. La commande atelier.mjs secrets, à lancer soi-même, range les valeurs dans pass. Voir docs/SECURITE.md.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "hosts"],
+        "properties": {
+          "name": {
+            "description": "Variable d'environnement qui porte le secret.",
+            "$ref": "#/$defs/envName"
+          },
+          "hosts": {
+            "description": "Seuls sites qui reçoivent la vraie valeur, sans https:// ni chemin. « *.exemple.com » couvre les sous-domaines, pas exemple.com.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+            }
+          },
+          "accessKeyId": {
+            "description": "Pour un stockage compatible S3 : variable de l'identifiant qui va avec cette clé de signature. Les requêtes sont alors signées à nouveau avec la vraie clé.",
+            "$ref": "#/$defs/envName"
+          }
+        }
+      }
     }
   },
   "$defs": {
+    "envName": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"
+    },
     "command": {
       "oneOf": [
         {

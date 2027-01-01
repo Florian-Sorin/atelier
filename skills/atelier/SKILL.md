@@ -1,8 +1,8 @@
 ---
 name: atelier
-description: Installe Atelier sur le projet courant (init) ou affiche son état. À lancer seulement à la demande de l'utilisateur.
+description: Installe Atelier sur le projet courant (init), affiche son état ou prépare ses secrets (secrets). À lancer seulement à la demande de l'utilisateur.
 disable-model-invocation: true
-argument-hint: "[init]"
+argument-hint: "[init|secrets]"
 allowed-tools: Bash(node *atelier.mjs *), Read(atelier.json), Edit(atelier.json)
 ---
 
@@ -27,5 +27,13 @@ Lance `node "${CLAUDE_SKILL_DIR}/../../bin/atelier.mjs" status` et recopie sa so
    - la suite : « Relance Claude Code pour charger les réglages, puis décris ta première fonctionnalité avec /grill-with-docs. »
 
 Init ne remplace aucun fichier existant et peut se relancer sans risque, par exemple après avoir ajouté un fichier secret, pour le masquer dans le bac à sable.
+
+## `secrets` : secrets utilisables mais illisibles
+
+1. Demande à l'utilisateur le nom des variables secrètes et le site que chacune appelle. Ne demande jamais une valeur, et si l'utilisateur en colle une, dis-lui de la remplacer. Les variables non secrètes n'ont rien à faire ici.
+2. Écarte ce que le masquage ne couvre pas : base de données, clé que l'app utilise sans l'envoyer, secret de production. Propose une valeur jetable en local.
+3. Écris `secretVars` dans `atelier.json`. Pour un stockage compatible S3, une seule entrée : la clé de signature dans `name`, son identifiant dans `accessKeyId`.
+4. Lance `node "${CLAUDE_SKILL_DIR}/../../bin/atelier.mjs" secrets --dry-run` et montre les sites et les points « À noter ».
+5. Donne à l'utilisateur la commande complète, sans `--dry-run` et avec le vrai chemin, à lancer lui-même dans un terminal hors de Claude Code. Ne la lance pas : elle refuse de tourner sans lui. Renvoie vers « Mettre en place » de `docs/SECURITE.md` d'Atelier pour `pass` et direnv.
 
 En cas d'erreur (code 3), montre le message du script et ce qu'il faut corriger. N'essaie pas d'écrire les fichiers à la main.
