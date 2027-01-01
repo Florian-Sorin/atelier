@@ -62,7 +62,7 @@ La conception d'une nouvelle fonctionnalité, ou d'un changement de trois fichie
 ```txt
 mon-projet/
 ├── CLAUDE.md              # court bloc Atelier : importe atelier/INDEX.md, fixe les règles et la langue
-├── atelier.json           # profil, langue, commandes autorisées, fichiers secrets
+├── atelier.json           # profil, langue, commandes autorisées, fichiers secrets, noms des secrets utilisables
 ├── GLOSSARY.md            # vocabulaire du domaine (grill-with-docs)
 ├── docs/
 │   ├── adr/               # toutes les décisions, une par fichier : seule source des choix
@@ -192,6 +192,8 @@ L'index du projet est chargé par un import dans `CLAUDE.md`, le mécanisme nati
 
 **Secrets.** `/atelier init` pose deux protections complémentaires : des règles `permissions.deny` pour l'outil Read et le bac à sable Bash dans `.claude/settings.json` (versionné), et les fichiers secrets masqués aux commandes comme `cat`, `grep -r` ou un script (`sandbox.credentials`) dans `.claude/settings.local.json`, parce que ce réglage attend des chemins absolus propres à la machine. Le bac à sable n'est pas une frontière de sécurité, et certains cas restent exposés : [SECURITE.md](SECURITE.md) les liste.
 
+Quand l'app a besoin d'un secret, `secretVars` d'`atelier.json` en donne le nom et les sites. La valeur vit dans `pass`, `.envrc` la charge, et le bac à sable en montre une fausse à Claude et à l'app qu'il lance ([détail](SECURITE.md#des-secrets-utilisables-mais-illisibles)). La mise en place (`atelier.mjs secrets`) est réservée à un humain devant son terminal, parce qu'elle touche aux réglages personnels et que Claude peut modifier `atelier.json`.
+
 ## Structure du repo et installation
 
 Le repo `atelier` est à la fois le plugin et sa marketplace, hébergés sur GitHub pour 0 €.
@@ -208,7 +210,7 @@ atelier/
 │   └── scripts/       # Node, sans dépendance
 ├── templates/         # INDEX, docs du projet, modèle d'ADR, bloc CLAUDE.md, réglage mattpocock
 ├── bin/
-│   ├── atelier.mjs    # init (templates, réglages, bac à sable, réglage mattpocock)
+│   ├── atelier.mjs    # init (templates, réglages, bac à sable, réglage mattpocock), status, secrets
 │   └── with-app.mjs   # lance l'app, attend qu'elle réponde, vérifie, l'arrête
 ├── schemas/           # schéma JSON d'atelier.json
 ├── docs/              # architecture, coût minimal, sécurité, feuille de route

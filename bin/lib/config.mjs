@@ -9,15 +9,39 @@ export const COMMAND_KEYS = ['test', 'testFast', 'lint', 'format', 'build', 'per
 export const DEFAULT_LANGUAGE = 'french';
 export const LANGUAGE_PATTERN = /^[A-Za-z][A-Za-z -]{1,40}$/;
 export const DEFAULT_SECRETS = ['.env', '.env.*', '**/*.pem', '**/*.key', '**/secrets/**'];
+const ENV_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+// Un nom d'hôte complet, ou ses sous-domaines avec « *. » : jamais un joker seul ni « *.com ».
+const HOST = /^(\*\.)?[a-z0-9-]+(\.[a-z0-9-]+)+$/;
 const LOCAL_URL = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/.*)?$/;
 
 export class ConfigError extends Error {}
+
+function validateSecretVars(list) {
+  if (!Array.isArray(list)) return ['secretVars doit être une liste'];
+  const errors = [];
+  const seen = new Set();
+  list.forEach((v, i) => {
+    const where = `secretVars[${i}]`;
+    if (typeof v !== 'object' || v === null || Array.isArray(v)) { errors.push(`${where} doit être un objet`); return; }
+    for (const key of Object.keys(v)) if (!['name', 'hosts', 'accessKeyId'].includes(key)) errors.push(`clé inconnue : ${where}.${key} (ne mets jamais de valeur ici)`);
+    for (const key of ['name', 'accessKeyId']) {
+      if (key === 'accessKeyId' && v[key] === undefined) continue;
+      if (typeof v[key] !== 'string' || !ENV_NAME.test(v[key])) errors.push(`${where}.${key} doit être un nom de variable d'environnement`);
+      else if (seen.has(v[key])) errors.push(`${where}.${key} : ${v[key]} est déclarée deux fois`);
+      else seen.add(v[key]);
+    }
+    if (!Array.isArray(v.hosts) || !v.hosts.length || !v.hosts.every((h) => typeof h === 'string' && HOST.test(h))) {
+      errors.push(`${where}.hosts doit lister au moins un site, sans https:// ni chemin, par exemple api.example.com`);
+    }
+  });
+  return errors;
+}
 
 /** Renvoie la liste des erreurs, vide si la configuration est valide. */
 export function validate(config) {
   const errors = [];
   if (typeof config !== 'object' || config === null || Array.isArray(config)) return ['atelier.json doit contenir un objet'];
-  const known = ['$schema', 'version', 'profile', 'language', 'commands', 'app', 'secrets'];
+  const known = ['$schema', 'version', 'profile', 'language', 'commands', 'app', 'secrets', 'secretVars'];
   for (const key of Object.keys(config)) if (!known.includes(key)) errors.push(`clé inconnue : ${key}`);
   if (config.version !== 1) errors.push('version doit valoir 1');
   if (config.profile !== undefined && !['generic', 'web'].includes(config.profile)) errors.push('profile doit valoir generic ou web');
@@ -58,6 +82,7 @@ export function validate(config) {
   if (config.secrets !== undefined && !(Array.isArray(config.secrets) && config.secrets.every((s) => typeof s === 'string' && s.length > 0))) {
     errors.push('secrets doit être une liste de motifs');
   }
+  if (config.secretVars !== undefined) errors.push(...validateSecretVars(config.secretVars));
   return errors;
 }
 

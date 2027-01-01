@@ -27,4 +27,6 @@ La V1 rend Atelier utile tout de suite sur des projets existants : vérifier la 
 - [x] Hooks : SessionStart, Bash (commandes irréversibles, nouvelles dépendances, role-guard), ADR et `problemes.md`, PostToolUse (formatage), Stop (tests rapides), PreCompact (instantané)
 - [x] Tests des hooks (entrée JSON → décision attendue), dans `npm test`
 - [x] Trois scénarios pièges dans `evals/`, en versions léger et complet, au format natif de `claude plugin eval`
+- [x] Secrets utilisables mais illisibles : `secretVars`, `atelier.mjs secrets` (pass, `.envrc`, fausse valeur dans le bac à sable), secrets retirés des commandes lancées par les hooks
+- [ ] Essai des secrets sur une vraie machine Windows avec WSL2
 - [ ] Première mesure léger contre complet sur les scénarios pièges ([MESURES.md](MESURES.md)), à lancer sur une machine avec bac à sable
